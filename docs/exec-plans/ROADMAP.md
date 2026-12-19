@@ -46,7 +46,9 @@ limits remain. M8.6 [key custody/backup](active/M8_RELEASE_KEYSTORE_CUSTODY.md) 
 complete, with actual local/phone proofs, public identity pin and all four source
 CI jobs 44335799328 (`0d3243f`) passing. M8.7 [signed APK build](active/M8_SIGNED_APK_BUILD.md)
 is complete: three local ABI candidates pass pinned signatures/checksums/privacy,
-with all four source CI jobs 44343328446 (`6409795`) passing. M8.8 awaits authorization.
+with all four source CI jobs 44343328446 (`6409795`) passing. M8.8
+[clean install](active/M8_CLEAN_INSTALL.md) is complete for the signed x86_64
+APK on a fresh offline API 37 emulator with 16 KiB pages. M8.9 awaits authorization.
 CPU/battery, physical/OEM/vehicle and deferred acceptance limits remain carried.
 M7 remains deferred acceptance, not complete.
 

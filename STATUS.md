@@ -68,9 +68,13 @@ pass pinned certificate/v2/v3 verification, checksums, payload equality, alignme
 and all three packaged privacy audits after owner-only password entry. All 40
 local custody/APK tests, analysis/syntax/contracts and all four source CI jobs
 44343328446 (`6409795`) pass. Public evidence records artifact/config/tool hashes;
-private material remains outside Git. No install/upload or runtime/schema change.
-Physical ABI/16KiB runtime, install/upgrade and provider acceptance remain untested.
-Stop before M8.8 pending explicit authorization; distribution remains held.
+private material remains outside Git. M8.8 is complete in
+`docs/exec-plans/active/M8_CLEAN_INSTALL.md`. A fresh API 37 x86_64 emulator with
+16 KiB pages passed signed install, accountless offline permission setup,
+screen-off synthetic recording, verified export and local History reopen after
+cold relaunch. Physical devices and the saved Pixel AVD were untouched.
+Physical ARM, signed upgrades and provider acceptance remain untested. No runtime
+or schema change. Stop before M8.9 pending authorization. Distribution remains held.
 See `docs/reference/M7_HANDOFF_V1.md` and `M7_WRAPUP_HANDOFF.md` in active plans.
 
 Maintainer-authorized sequencing exception (2026-11-11): M7.1 and subsequently M7.2 development may
