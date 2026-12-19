@@ -17,8 +17,8 @@ from tool import release_signing_setup as custody
 from tool.inventory_apk import inventory
 
 ROOT = Path(__file__).resolve().parents[1]
-ABIS = {"armeabi-v7a": 1001, "arm64-v8a": 2001, "x86_64": 4001}
-VERSION = "0.1.0"
+# Flutter adds these offsets when producing separate APKs for each ABI.
+ABI_VERSION_OFFSETS = {"armeabi-v7a": 1000, "arm64-v8a": 2000, "x86_64": 4000}
 STATUS = ROOT / ".dart_tool/release-signing/apk-status-v1.json"
 
 
@@ -41,6 +41,15 @@ def run(command, *, password=None, required=True, timeout=180):
 def digest(path):
     with path.open("rb") as source:
         return hashlib.file_digest(source, "sha256").hexdigest()
+
+
+def release_version():
+    pubspec = (ROOT / "pubspec.yaml").read_text(encoding="utf-8")
+    versions = re.findall(r"^version:[ \t]*(\d+\.\d+\.\d+)\+([1-9]\d*)[ \t]*(?:#[^\n]*)?$", pubspec, re.M)
+    if len(versions) != 1:
+        raise custody.CustodyError("Expected one stable version and positive build number in pubspec.yaml.")
+    version, build_number = versions[0]
+    return version, int(build_number)
 
 
 def source_commit():
@@ -70,6 +79,7 @@ def signer(tools, *args, password=None, required=True):
 
 
 def check_package(apk, abi, tools):
+    version, build_number = release_version()
     details = inventory(apk)
     if details["native_abis"] != [abi] or details["flutter_runnable_abis"] != [abi]:
         raise custody.CustodyError("APK must contain exactly the intended runnable Flutter ABI.")
@@ -85,7 +95,8 @@ def check_package(apk, abi, tools):
     package = re.search(r"^package: name='([^']+)' versionCode='(\d+)' versionName='([^']+)'", badging, re.M)
     minimum = re.search(r"^(?:minSdkVersion|sdkVersion):'(\d+)'", badging, re.M)
     target = re.search(r"^targetSdkVersion:'(\d+)'", badging, re.M)
-    if (not package or package.groups() != (custody.APPLICATION_ID, str(ABIS[abi]), VERSION) or
+    expected_code = build_number + ABI_VERSION_OFFSETS[abi]
+    if (not package or package.groups() != (custody.APPLICATION_ID, str(expected_code), version) or
             not minimum or not target or "application-debuggable" in badging or "testOnly='true'" in badging):
         raise custody.CustodyError("Ordinary release package/version/SDK contract did not match.")
     run([tools["zipalign"], "-c", "-P", "16", "4", apk])
@@ -132,7 +143,7 @@ def prepare(input_dir, output_dir, *, built_source_commit):
     target = artifact_directory(output_dir)
     target.mkdir(parents=True, exist_ok=False)
     inputs = []
-    for abi in ABIS:
+    for abi in ABI_VERSION_OFFSETS:
         source = Path(input_dir) / f"app-{abi}-release.apk"
         require_unsigned(source, tools)
         check_package(source, abi, tools)
@@ -192,7 +203,7 @@ def sign(plan_path, config_path, password):
             plan["source_commit"] != source_commit()):
         raise custody.CustodyError("Source changed after unsigned APK preparation; prepare again.")
     inputs = plan["inputs"]
-    if sorted(i["abi"] for i in inputs) != sorted(ABIS):
+    if sorted(i["abi"] for i in inputs) != sorted(ABI_VERSION_OFFSETS):
         raise custody.CustodyError("Exactly one input for each planned ABI is required.")
     tools = sdk_tools()
     for entry in inputs:
@@ -207,13 +218,14 @@ def sign(plan_path, config_path, password):
     if destination.exists():
         raise custody.CustodyError("Signed destination already exists; it will not be overwritten.")
     key, certificate = signing_identity(config_path, password, tools["java"])
+    version, _ = release_version()
     artifacts = []
     # A failed attempt leaves no published success receipt/checksum set.
     with tempfile.TemporaryDirectory(prefix=".signing-", dir=plan_path.parent) as temporary:
         stage = Path(temporary)
         for entry in inputs:
             abi = entry["abi"]
-            name = f"traelyx-v{VERSION}-{abi}.apk"
+            name = f"traelyx-v{version}-{abi}.apk"
             original = plan_path.parent / entry["filename"]
             signed = stage / name
             signer(tools, "sign", "--ks", key, "--ks-type", "PKCS12", "--ks-key-alias", custody.ALIAS,

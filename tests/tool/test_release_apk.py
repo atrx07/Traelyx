@@ -22,6 +22,7 @@ class ApkTests(unittest.TestCase):
         self.base = Path(temporary.name).resolve()
         self.root = self.base / "repo"
         self.root.mkdir()
+        (self.root / "pubspec.yaml").write_text("version: 0.1.0+2\n", encoding="utf-8")
         self.release = self.root / "build/release/fixture"
         self.release.mkdir(parents=True)
         self.pin = self.root / "pin.json"
@@ -76,7 +77,7 @@ class ApkTests(unittest.TestCase):
 
     def test_changed_input_stops_before_key_access(self):
         entries = []
-        for abi in apk.ABIS:
+        for abi in apk.ABI_VERSION_OFFSETS:
             name = f"unsigned-{abi}.apk"
             (self.release / name).write_bytes(b"changed fixture")
             entries.append({"abi": abi, "filename": name, "sha256": "0" * 64})
@@ -132,8 +133,8 @@ class ApkTests(unittest.TestCase):
         with zipfile.ZipFile(path, "w") as archive:
             archive.writestr("AndroidManifest.xml", b"disposable fixture")
         info = {"native_abis": ["arm64-v8a"], "flutter_runnable_abis": ["arm64-v8a"]}
-        good = "package: name='io.github.atrx07.traelyx' versionCode='2001' versionName='0.1.0'\nminSdkVersion:'24'\ntargetSdkVersion:'36'\n"
-        for bad in [good.replace("2001", "1"), good.replace("0.1.0", "0.1.1"),
+        good = "package: name='io.github.atrx07.traelyx' versionCode='2002' versionName='0.1.0'\nminSdkVersion:'24'\ntargetSdkVersion:'36'\n"
+        for bad in [good.replace("2002", "2001"), good.replace("0.1.0", "0.1.1"),
                     good.replace("io.github.atrx07.traelyx", "io.github.atrx07.traelyx.hardening"), good + "application-debuggable\n"]:
             with mock.patch.object(apk, "inventory", return_value=info), mock.patch.object(apk, "run", return_value=subprocess.CompletedProcess([], 0, bad, "")):
                 with self.assertRaises(custody.CustodyError):
@@ -147,7 +148,7 @@ class ApkTests(unittest.TestCase):
         self.assertTrue(android_jar.is_file(), "Android SDK 36 fixture platform is required")
         input_dir = self.base / "input"
         input_dir.mkdir()
-        for abi, code in apk.ABIS.items():
+        for abi, code in {"armeabi-v7a": 1002, "arm64-v8a": 2002, "x86_64": 4002}.items():
             manifest = self.base / f"{abi}.xml"
             manifest.write_text(f'<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{custody.APPLICATION_ID}" android:versionCode="{code}" android:versionName="0.1.0"><uses-sdk android:minSdkVersion="24" android:targetSdkVersion="36"/><application android:label="Disposable signing fixture"/></manifest>')
             unaligned = self.base / f"{abi}.apk"

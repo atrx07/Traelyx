@@ -19,6 +19,9 @@ Flutter 3.44.9's split version rule adds ABI offsets 1000/2000/4000 to base buil
 number1. Preserve each ABI's monotonic code on upgrades; do not switch to a lower
 universal code. Runtime/device acceptance is separate from packaged ABI evidence.
 No version/tag/public release is claimed by these internal 0.1.0 candidates.
+The table records M8.7. For a subsequent candidate, the local operator verifies
+the current version name and build number in the committed pubspec.yaml with
+those same offsets. Use separate artifact directories for separate builds.
 
 ## Build and prepare without credentials
 
