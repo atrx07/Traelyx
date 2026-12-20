@@ -1,0 +1,77 @@
+{
+  "contract_version": 1,
+  "status": "passed",
+  "date_local": "2026-12-19",
+  "candidate_source_commit": "426cc3c3939325b048c531388bf1683b685d6ec4",
+  "candidate_source_ci_run_id": 50512854737,
+  "candidate_source_ci_conclusion": "success",
+  "candidate_source_ci_run_attempt": 1,
+  "candidate_source_ci_jobs": {
+    "validate": "success",
+    "guardian-dispatch": "success",
+    "cloud-schema": "success",
+    "eventnet-cpu": "success"
+  },
+  "application_id": "io.github.atrx07.traelyx",
+  "version_name": "0.1.0",
+  "certificate_pin_matched_before_and_after": true,
+  "prior_x86_64": {
+    "version_code": 4001,
+    "apk_sha256": "6f3e61b7071495378247673cd7ad4e3a13b44b4553310fbe96d1b984b57f349e"
+  },
+  "candidate_artifacts": [
+    {
+      "abi": "armeabi-v7a",
+      "version_code": 1002,
+      "apk_sha256": "752c9613298cbd9718d7bc758ff0985a8d74689b52ebe43009a7978ab1fa916d",
+      "verified_and_privacy_audit_passed": true,
+      "installed_for_upgrade_test": false
+    },
+    {
+      "abi": "arm64-v8a",
+      "version_code": 2002,
+      "apk_sha256": "8add76077b008b4eaf1abbc1348206658a151c67aed030dd26d10b6fa40c7372",
+      "verified_and_privacy_audit_passed": true,
+      "installed_for_upgrade_test": false
+    },
+    {
+      "abi": "x86_64",
+      "version_code": 4002,
+      "apk_sha256": "51b8aefa4218486eba13c6befade3f90fe3df06fe93e3dc1301dcc9dc9c7e62a",
+      "verified_and_privacy_audit_passed": true,
+      "installed_for_upgrade_test": true
+    }
+  ],
+  "environment": {
+    "retained_m8_8_emulator": true,
+    "android_api": 37,
+    "abi": "x86_64",
+    "page_size_bytes": 16384,
+    "no_default_network": true,
+    "accountless": true,
+    "physical_phone_touched": false,
+    "personal_avd_touched": false
+  },
+  "upgrade": {
+    "in_place_install_succeeded": true,
+    "installed_apk_hash_matched": true,
+    "uid_first_install_time_and_permissions_preserved": true,
+    "nondefault_raw_retention_forever_preserved": true,
+    "original_history_result_reopened": true,
+    "original_tripdebug_archive_byte_identical": true,
+    "original_verified_chunks": 80,
+    "original_sample_counts": {
+      "gnss": 71,
+      "accelerometer": 7957,
+      "gyroscope": 7960
+    },
+    "new_synthetic_trip_saved": true,
+    "visible_completed_trips_after": 2,
+    "recorder_service_stopped_after_save": true,
+    "app_crash_or_anr_found_in_checked_buffers": false
+  },
+  "limits": [
+    "Device test used one populated current-schema installation. Older-schema migrations use separate M8.4 host evidence.",
+    "Physical ARM devices, signed-in sessions, online providers and distribution remain outside this test."
+  ]
+}

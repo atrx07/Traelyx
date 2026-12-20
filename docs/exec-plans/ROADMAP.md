@@ -48,7 +48,10 @@ CI jobs 44335799328 (`0d3243f`) passing. M8.7 [signed APK build](active/M8_SIGNE
 is complete: three local ABI candidates pass pinned signatures/checksums/privacy,
 with all four source CI jobs 44343328446 (`6409795`) passing. M8.8
 [clean install](active/M8_CLEAN_INSTALL.md) is complete for the signed x86_64
-APK on a fresh offline API 37 emulator with 16 KiB pages. M8.9 awaits authorization.
+APK on a fresh offline API 37 emulator with 16 KiB pages. M8.9
+[signed upgrade](active/M8_SIGNED_UPGRADE.md) is complete on that emulator.
+The original trip and preference survived and a new trip saved. All four source
+CI jobs 50512854737 (`426cc3c`) passed. M8.10 distribution remains held.
 CPU/battery, physical/OEM/vehicle and deferred acceptance limits remain carried.
 M7 remains deferred acceptance, not complete.
 

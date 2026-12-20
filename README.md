@@ -29,8 +29,11 @@ for `0d3243f`. Only public certificate metadata is committed. M8.7's
 ABI candidates pass pinned signatures/checksums/privacy, with all four
 [source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/44343328446) for
 `6409795`. M8.8's [clean install](docs/exec-plans/active/M8_CLEAN_INSTALL.md) passed
-offline on a fresh API 37 x86_64 emulator with 16 KiB pages. M8.9 awaits
-authorization. Distribution remains held. See the
+offline on a fresh API 37 x86_64 emulator with 16 KiB pages. M8.9's
+[signed upgrade](docs/exec-plans/active/M8_SIGNED_UPGRADE.md) preserved the
+original trip and settings and saved a new trip on that emulator. All four
+[source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/50512854737)
+passed for `426cc3c`. M8.10 distribution remains held. See the
 [performance baseline](docs/reference/PERFORMANCE_BASELINE_V1.md).
 Wrap-up passes 42 affected host tests and
 all four [source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/44090880412) for
@@ -199,7 +202,7 @@ Roadmap status is a human-readable mirror of the authoritative [roadmap](docs/ex
 | M8.6 |  | Maintainer-authorized local identity and verified physical-phone backup | ✅ Complete | Done | 2026-11-18 |
 | M8.7 |  | Three local ABI APKs; pinned signatures, checksums and packaged privacy | ✅ Complete | Done | 2026-11-18 |
 | M8.8 |  | Signed clean install and offline save/reopen on fresh emulator | ✅ Complete | Done | 2026-12-19 |
-| M8.9 |  | Upgrade install test | ⚪ Pending | — | — |
+| M8.9 |  | Signed in-place upgrade preserves trip data and settings on QA emulator | ✅ Complete | Done | 2026-12-19 |
 | M8.10 |  | GitHub Release / main distribution explicitly held | ⏸ Deferred | New authorization required | — |
 
 ## Development

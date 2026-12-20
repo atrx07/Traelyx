@@ -34,7 +34,9 @@ source CI jobs 44335799328 (`0d3243f`) passing. M8.7 [signed APK build](../exec-
 is complete: three local candidates pass pinned signatures/checksums/privacy,
 with all four source CI jobs 44343328446 (`6409795`) passing. M8.8
 [clean install](../exec-plans/active/M8_CLEAN_INSTALL.md) passed on the fresh
-offline API 37 x86_64 emulator. M8.9 awaits authorization. The
+offline API 37 x86_64 emulator. M8.9 [signed upgrade](../exec-plans/active/M8_SIGNED_UPGRADE.md)
+passed on the same emulator with trip and preference preservation, a fresh save
+and all four source CI jobs 50512854737 (`426cc3c`). The
 normal explicit gate between later numbered substeps remains. **Stop before main
 distribution:** M8.10 publication, release/tag/assets, store submission, public
 download links and external APK distribution are unauthorized. Prior private

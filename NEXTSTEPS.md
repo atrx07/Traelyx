@@ -21,18 +21,24 @@ disabled. The local neural narrator remains unavailable. M6.8 active-driver,
 recovery, performance, vehicle and OEM acceptance carries forward; no live
 Guardian operation is authorized by this handoff.
 
-## P0 — Approval gate before M8.9
+## P0 — Distribution hold before M8.10
 
 Pinned exported-file quality intake and the future routine-trip procedure pass
 42 affected host tests, module smoke, repository checks and all four source CI
 jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
 `m7-wrapup-v1-result.json`.
 
-1. Await explicit authorization for M8.9. M8.8 is complete in
+1. Keep distribution held pending explicit M8.10 authorization and the applicable
+   gates in `docs/reference/release-checklist.yaml`. M8.9 is complete in
+   `docs/exec-plans/active/M8_SIGNED_UPGRADE.md`. Signed x86_64 version 4002
+   installed over 4001 and preserved the original trip, raw archive and settings.
+   A new recording saved. All four source CI jobs 50512854737 (`426cc3c`) passed.
+   The candidate APK set remains local under `build/release/m8.9-426cc3c/signed/`.
+   M8.8 is complete in
    `docs/exec-plans/active/M8_CLEAN_INSTALL.md`. The signed x86_64 APK installed on
    a fresh API 37 emulator with 16 KiB pages. Offline accountless setup, Android
    permissions, screen-off recording, save and reopen after cold relaunch passed.
-   Physical ARM device acceptance and signed upgrade remain untested.
+   Physical ARM device acceptance remains untested.
    M8.7 is complete in
    `docs/exec-plans/active/M8_SIGNED_APK_BUILD.md`: three clean-source local ABI
    APKs pass pinned v2/v3 signatures, checksums, payload/alignment checks and all
