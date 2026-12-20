@@ -37,7 +37,8 @@ class PerformanceControlActivity : Activity() {
                     PerformanceControlService::class.java).setAction(PerformanceControlService.CANCEL)) }
             })
         })
-        if (intent.action == PerformanceControlService.START) {
+        if (intent.action == PerformanceControlService.START && savedInstanceState == null &&
+            !File(noBackupFilesDir, PerformanceControlService.JOURNAL_NAME).exists()) {
             val key = PerformanceControlService.RECORDING_SECONDS_EXTRA
             recordingSeconds = intent.getIntExtra(key, PerformanceControlService.DEFAULT_RECORDING_SECONDS)
             check(recordingSeconds == PerformanceControlService.DEFAULT_RECORDING_SECONDS ||

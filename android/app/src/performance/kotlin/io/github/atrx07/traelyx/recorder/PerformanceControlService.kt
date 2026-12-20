@@ -27,7 +27,7 @@ class PerformanceControlService : Service() {
     @Volatile private var running = false
     private var stage = "preflight"
     private var idleCpuLease: RecorderCpuLease? = null
-    private val journal get() = File(noBackupFilesDir, "performance-recorder-journal-v1.json")
+    private val journal get() = File(noBackupFilesDir, JOURNAL_NAME)
     private val power get() = getSystemService(PowerManager::class.java)
 
     override fun onBind(intent: Intent?): IBinder? = null
@@ -181,6 +181,13 @@ class PerformanceControlService : Service() {
     }
 
     private fun runMeasurement(recordingSeconds: Int) {
+        if (journal.exists()) {
+            // Reopening the Activity after a killed process must preserve the owned run.
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            running = false
+            stopSelf()
+            return
+        }
         val report = JSONObject().put("contract_version", 1).put("api", Build.VERSION.SDK_INT)
             .put("build_mode", "profile_native_qa").put("phase", "recorder")
             .put("controller", "independent_monitor_no_cpu_lock_during_recording")
@@ -195,7 +202,7 @@ class PerformanceControlService : Service() {
             check(getString(io.github.atrx07.traelyx.R.string.traelyx_firebase_app_id).isEmpty())
             check(com.google.firebase.FirebaseApp.getApps(this).isEmpty())
             check(!io.github.atrx07.traelyx.guardian.AndroidGuardianProviderMarker(this).present())
-            check(!journal.exists() && RecorderService.queryState(this).lifecycleState == RecorderLifecycleState.IDLE)
+            check(RecorderService.queryState(this).lifecycleState == RecorderLifecycleState.IDLE)
             val finalizations = AtomicRecorderFinalizationStore(this)
             check(finalizations.loadAll().let { it.records.isEmpty() && it.invalidRecordCount == 0 })
             id = requireNotNull(RecorderService.requestStart(this).tripId)
@@ -235,6 +242,9 @@ class PerformanceControlService : Service() {
             RecorderService.requestStop(this)
             await("recorder_finalization", 30_000) { RecorderService.queryState(this).lifecycleState == RecorderLifecycleState.IDLE }
             check(!RecorderService.queryCpuLeaseHeld())
+            check(finalizations.load(id) != null)
+            writeJson("performance-recorder-checkpoint-v1.json", JSONObject(report.toString())
+                .put("passed", false).put("failed_stage", "idle_not_completed_after_finalization"))
             SystemClock.sleep(5_000)
             notifyPhase("Post-recording idle baseline: keep unplugged and locked")
             report.put("instrumented_idle", observe("idle_baseline", 180))
@@ -351,6 +361,7 @@ class PerformanceControlService : Service() {
         const val START = "io.github.atrx07.traelyx.PERFORMANCE_START"
         const val CANCEL = "io.github.atrx07.traelyx.PERFORMANCE_CANCEL"
         const val RECORDING_SECONDS_EXTRA = "recording_seconds"
+        const val JOURNAL_NAME = "performance-recorder-journal-v1.json"
         const val DEFAULT_RECORDING_SECONDS = 600
         const val SUSTAINED_RECORDING_SECONDS = 1800
         private const val QA_PACKAGE = "io.github.atrx07.traelyx.hardening"

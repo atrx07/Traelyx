@@ -77,5 +77,23 @@ fixture and the ordinary app preservation fingerprints still matched afterward.
 The observed CPU cost is primarily acquisition and writing, with limited direct
 monitor overhead. Keep the wake policy and source samples intact. A follow-up
 optimization should profile those paths with continuity, rate and quality retained.
-A full screen-off repeat with a complete unplugged idle phase remains needed
-for the strict protocol. An efficiency acceptance decision remains open.
+The rerun reached recorder finalization and entered unplugged idle. Android
+reported an unexplained SIGKILL of the isolated QA process during idle, about
+four and a half minutes before the app reopened after reconnection. The last
+idle probe was at 10.098 seconds. Reopening the old controller attempted the
+start action again and wrote a preflight failure while the QA journal was still
+present. The partial recorder measurements and finalized raw fixture survived.
+
+Host and native checks matched on 1,834 intact chunks, zero GNSS fixes and
+motion gaps below 188 ms. Full-fixture motion averaged about 101 Hz per stream,
+compared with about 201 Hz during the first recording window. At the rerun's
+last unplugged recording probe (29 min 57 sec), CPU averaged 10.738% of one core
+and battery level had moved from 41% to 40%. Battery temperature was 30–32 °C.
+The different motion rates and GNSS availability prevent a direct efficiency
+comparison. The isolated fixture was backed up privately and cleaned.
+
+The QA controller now checkpoints recorded measurements once finalization
+succeeds, before entering idle. A retained journal prevents activity recreation
+from starting another test over owned evidence. The collector can recover the
+checkpoint as an incomplete result. A strict screen-off and complete idle pass
+remain open, along with recorder efficiency acceptance.

@@ -55,5 +55,38 @@
     "owned_qa_fixture_privately_backed_up_and_verified": true,
     "only_journal_owned_qa_fixture_cleaned": true
   },
-  "release_disposition": "Useful sustained recording evidence. Strict continuously screen-off and complete unplugged idle checks remain open. No recorder optimization or efficiency acceptance asserted."
+  "second_attempt": {
+    "status": "recording_finalized_idle_process_terminated",
+    "last_recording_probe_seconds": 1797.455,
+    "recording_probes": 180,
+    "plugged_recording_probes": 0,
+    "process_cpu_percent_one_core_at_last_probe": 10.738,
+    "battery_level_first_to_last_probe_percent": [41, 40],
+    "reported_charge_counter_drop_microah": 50000,
+    "battery_temperature_c_range": [30.0, 32.0],
+    "android_thermal_statuses_observed": [0],
+    "screen_off_result_available": false,
+    "last_idle_probe_seconds": 10.098,
+    "android_exit": "SIGKILL; cause unknown; process died about four and a half minutes before reopening after reconnect",
+    "full_qa_trip_including_warmup": {
+      "duration_to_last_sample_seconds": 1842.789,
+      "verified_chunks": 1834,
+      "corrupt_chunks": 0,
+      "orphaned_writes": 0,
+      "ordering_violations": 0,
+      "recorder_error": null,
+      "gnss_samples": 0,
+      "accelerometer_samples": 185452,
+      "gyroscope_samples": 185426,
+      "accelerometer_mean_hz": 100.637,
+      "gyroscope_mean_hz": 100.622,
+      "max_accelerometer_coverage_gap_ms": 105.683,
+      "max_gyroscope_coverage_gap_ms": 187.682,
+      "unreliable_accelerometer_samples": 185452
+    },
+    "ordinary_recorder_guardian_preferences_match_after_collection_and_cleanup": true,
+    "owned_qa_fixture_privately_backed_up_and_verified": true,
+    "only_journal_owned_qa_fixture_cleaned": true
+  },
+  "release_disposition": "Both attempts supply sustained recording evidence. Strict continuously screen-off and complete unplugged idle checks remain open. The CPU observations used different delivered motion rates and GNSS conditions. No recorder optimization or efficiency acceptance asserted."
 }

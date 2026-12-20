@@ -72,8 +72,14 @@ async function main() {
   }
   if (baseline.contract_version !== 1 || !['replay', 'recorder'].includes(baseline.phase) ||
       !Array.isArray(baseline.fingerprints)) throw new Error('invalid_checkpoint');
-  const report = JSON.parse(await adb(['shell', 'run-as', qa, 'cat',
-    `no_backup/performance-${baseline.phase}-result-v1.json`]));
+  let reportText;
+  try {
+    reportText = await adb(['shell', 'run-as', qa, 'cat', `no_backup/performance-${baseline.phase}-result-v1.json`]);
+  } catch (error) {
+    if (baseline.phase !== 'recorder' || !String(error.stderr).includes('No such file or directory')) throw error;
+    reportText = await adb(['shell', 'run-as', qa, 'cat', 'no_backup/performance-recorder-checkpoint-v1.json']);
+  }
+  const report = JSON.parse(reportText);
   if (report.contract_version !== 1 || report.phase !== baseline.phase || typeof report.passed !== 'boolean') {
     throw new Error('invalid_device_report');
   }

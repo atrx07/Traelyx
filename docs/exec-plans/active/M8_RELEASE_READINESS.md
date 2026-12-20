@@ -67,3 +67,29 @@ Native and host checks agree on 3,325 intact chunks, complete finalization and
 motion coverage gaps below 207 ms for the full QA fixture. The exact QA fixture
 was backed up before scoped cleanup. Ordinary app preservation hashes matched
 before and after. No rerun is waiting. Applicable release gates remain open.
+
+The maintainer waited the full 35 minutes on the rerun. The recorder finalized,
+but Android killed the isolated QA process after idle had begun. The exit record
+shows SIGKILL and does not identify its cause. The original source wrote the full
+result only after idle and reopened with a stale start action. A fresh guarded
+controller will preserve a finalized recording checkpoint before idle and refuse
+to restart over a retained journal. Archive prior QA results and checkpoint files
+before arming another run, including `performance-recorder-checkpoint-v1.json`
+when present. The collector reports a recovered checkpoint as incomplete.
+
+Both the host decoder and native inspection verified the rerun's 1,834 chunks
+with no recorder error. Motion had no gap of 188 ms or more. The rerun had zero
+GNSS fixes and an average of about 101 Hz on each motion stream over the full
+fixture. The prior run delivered about 201 Hz and had GNSS fixes. Do not treat
+their CPU difference as an optimization. The QA-only backup was retained and
+cleanup passed. No new test has been armed.
+
+The repaired isolated profile APK is
+`d01a18106b727155b3b8d1b1a0b3855e408ce75b14e4be6fb1c4d4dfa3e03a9b`.
+Local compilation, profile lint, 13 existing host operator tests and repository
+validation passed. A device smoke test used an empty temporary QA journal
+sentinel and confirmed a start request left the existing report byte-identical
+and started no recorder. The collector also recovered an isolated synthetic
+checkpoint as incomplete and reverified ordinary app fingerprints. The
+temporary sentinel and checkpoint were removed. A full 35-minute run on the
+new QA build remains unverified.
