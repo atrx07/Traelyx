@@ -1,0 +1,59 @@
+{
+  "contract_version": 1,
+  "status": "recording_window_completed_strict_protocol_failed",
+  "qa_source_commit": "0b25ac54e867cacba9a30bdfd97af6655f5fe63b",
+  "qa_source_ci_run_id": 50642631142,
+  "qa_apk_sha256": "443f4cd52914e207452067b1bceb7493ecd2859d609a95161fe098bd08c45d3e",
+  "scope": "stationary TECNO LH8n API 34, isolated native QA process, no observer wake lock during recording",
+  "requested_recording_seconds": 1800,
+  "recording": {
+    "duration_seconds": 1807.274,
+    "uptime_seconds": 1807.274,
+    "battery_discharging_at_all_probes": true,
+    "monitor_samples": 180,
+    "screen_on_monitor_samples": 1,
+    "process_cpu_percent_one_core": 39.688,
+    "monitor_thread_cpu_percent_one_core": 0.257,
+    "matched_thread_cpu_percent_one_core": {
+      "imu": 20.662,
+      "writer": 18.266,
+      "gnss": 0.148
+    },
+    "requested_motion_hz": 100,
+    "approx_accelerometer_hz_from_committed_counter": 200.94,
+    "approx_gyroscope_hz_from_committed_counter": 200.94,
+    "committed_chunks_added": 2844,
+    "committed_bytes_added": 8882845,
+    "committed_gnss_samples_added": 1745,
+    "battery_level_start_percent": 26,
+    "battery_level_end_percent": 24,
+    "reported_charge_counter_drop_microah": 100000,
+    "battery_temperature_c_min": 31.0,
+    "battery_temperature_c_max": 33.0,
+    "android_thermal_statuses_observed": [0]
+  },
+  "idle_control": {
+    "partial_duration_seconds": 80.447,
+    "requested_seconds": 180,
+    "completed": false,
+    "stop_condition": "usb_power_detected_after_recording"
+  },
+  "full_qa_trip_including_warmup": {
+    "verified_chunks": 3325,
+    "corrupt_chunks": 0,
+    "orphaned_writes": 0,
+    "ordering_violations": 0,
+    "recorder_error": null,
+    "max_gnss_coverage_gap_seconds": 254.457,
+    "max_accelerometer_coverage_gap_ms": 126.811,
+    "max_gyroscope_coverage_gap_ms": 206.444,
+    "unreliable_accelerometer_samples": 417806,
+    "independent_host_and_native_inspection_agree": true
+  },
+  "preservation": {
+    "ordinary_recorder_guardian_preferences_match_after_cleanup": true,
+    "owned_qa_fixture_privately_backed_up_and_verified": true,
+    "only_journal_owned_qa_fixture_cleaned": true
+  },
+  "release_disposition": "Useful sustained recording evidence. Strict continuously screen-off and complete unplugged idle checks remain open. No recorder optimization or efficiency acceptance asserted."
+}

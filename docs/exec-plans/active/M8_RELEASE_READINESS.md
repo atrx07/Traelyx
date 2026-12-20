@@ -20,7 +20,7 @@ recording policy, delivered samples and all quality flags.
 
 - [x] Verify candidate APKs, source CI, permissions, checksums, size and secret scan.
 - [x] Enable and verify private reporting with maintainer approval and update the security policy.
-- [ ] Quantify monitor overhead, recorder CPU and delivered sensor rates.
+- [x] Quantify monitor overhead, recorder CPU and delivered sensor rates.
 - [ ] Measure a longer unplugged screen-off recording and assess battery, thermal and continuity evidence.
 - [ ] Prepare local release materials and resolve or identify open acceptance gates.
 - [ ] Report actual readiness and stop at the publication hold.
@@ -55,5 +55,15 @@ after a 10-second settle. Allow about 35 minutes for recording, idle and
 finalization. Collect with `tool/performance_device.mjs --phase collect` and the
 ignored `.dart_tool/m8-release-readiness/recorder-before.json` checkpoint after
 reconnection. Before starting or repeating anything, inspect the existing run's
-aggregate progress; preserve a failed run for scoped diagnosis. No physical
-pass is recorded until collection and verification succeed.
+aggregate progress and preserve a failed run for scoped diagnosis.
+
+## Sustained run outcome
+
+The timed recording completed for 1,807.274 seconds while discharging. USB
+reconnection interrupted the separate idle phase at 80.447 seconds. One of 180
+recording probes was screen-on. The strict protocol failed. The saved evidence
+supports the bounded recording observation in the [readiness ledger](../../reference/M8_RELEASE_READINESS_V1.md).
+Native and host checks agree on 3,325 intact chunks, complete finalization and
+motion coverage gaps below 207 ms for the full QA fixture. The exact QA fixture
+was backed up before scoped cleanup. Ordinary app preservation hashes matched
+before and after. No rerun is waiting. Applicable release gates remain open.

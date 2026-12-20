@@ -83,7 +83,9 @@ remain untested. No runtime or schema change. M8.10 readiness checks are active
 in `docs/exec-plans/active/M8_RELEASE_READINESS.md`. Actual candidate signatures,
 checksums, APK size and packaged privacy rechecks passed. GitHub private
 vulnerability reporting is enabled and verified, with instructions in
-`SECURITY.md`. Sustained recorder evidence and carried acceptance remain open.
+`SECURITY.md`. A 30-minute unplugged Tecno recording completed, with 3,325
+verified chunks and about 40% of one CPU core. One screen-on probe and a truncated
+idle phase leave the strict protocol open. Carried acceptance remains open.
 Publication remains held pending separate authorization and release gates.
 See `docs/reference/M7_HANDOFF_V1.md` and `M7_WRAPUP_HANDOFF.md` in active plans.
 

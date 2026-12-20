@@ -12,7 +12,8 @@ the internal M8.7 build, version `0.1.0+1`. All four
 [candidate source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/50512854737)
 passed. The [later documentation-only run](https://github.com/atrx07/Traelyx/actions/runs/50641617711)
 encountered HTTP 403 fetching the checksum-pinned SQLite asset before validation.
-The same failed job was retried with the pin intact.
+The failed job passed on attempt 2 with the pin intact. The [QA instrumentation CI](https://github.com/atrx07/Traelyx/actions/runs/50642631142)
+and [security policy CI](https://github.com/atrx07/Traelyx/actions/runs/50643189264) also passed.
 
 All three local APKs passed the pinned v2/v3 signature, SHA-256, version, ABI,
 alignment and ZIP checks. Their packaged manifest and backup/transfer audits
@@ -41,10 +42,40 @@ values printed. The local reports and release notes draft are under ignored
 | Artifact credentials | Common secret-pattern and forbidden filename scan passed on the actual signed candidates. |
 | Private reporting | GitHub private vulnerability reporting is enabled and verified through the repository API. The [security policy](../../SECURITY.md) links to the private form. |
 | APK and model size | All APK byte sizes match M8.7. No bundled model artifacts. Arm64 is under the provisional size budget. |
-| Critical regression and recorder cost | Candidate source suites and signed emulator smoke passed. Physical recorder CPU, delivered sensor rates, and sustained thermal/battery assessment pending. |
+| Critical regression and recorder cost | Candidate source suites and signed emulator smoke passed. Completed a 30-minute unplugged recorder window. The strict screen-off and idle criteria remain open. |
 | Checksums, notes and known limits | Checksums reverified. Local release notes drafted with device limits and version-1 scoring. Publication stays separate. |
 
 The physical and scientific acceptance gates in the [M7 handoff](M7_HANDOFF_V1.md)
 remain open. Unaccepted inference stays disabled. Before publishing, explicitly
 resolve the carried M6.8/M7 scope and applicable physical/OEM release limits.
 Signed emulator checks do not settle those gates. No release or tag was created.
+
+## Sustained recorder observation
+
+The Tecno's [aggregate result](m8-sustained-recorder-v1-result.json) records
+1,807.274 seconds of unplugged recording. The controller waited for discharging
+and a locked screen before settling and starting the timed window. Reconnecting
+interrupted the separate idle phase after 80.447 seconds. One of 180 recording
+probes found the screen on. That sample's cause and duration are unknown. The
+run cannot satisfy the strict screen-off or complete idle criteria.
+
+Process CPU averaged 39.688% of one core, with 0.257 percentage points on the
+monitor thread. Matched IMU and writer threads accounted for 20.662 and 18.266
+points. Delivered committed motion was about 201 Hz on each channel for a
+100 Hz request. The 30-minute window moved battery level from 26% to 24%, with
+reported battery temperatures of 31–33 °C and Android thermal status 0 at every
+probe. These are device observations. The level and charge counter are coarse,
+and the curtailed idle phase cannot establish attributable recorder drain.
+
+Host and native verification independently found 3,325 intact and ordered raw
+chunks and successful finalization over the full QA trip, including pre-window
+warm-up. Motion coverage gaps stayed below 207 ms. GNSS coverage had a gap of
+about 254 seconds, and the accelerometer reported unreliable throughout.
+The verified QA backup stays local. Cleanup removed only the journal-owned
+fixture and the ordinary app preservation fingerprints still matched afterward.
+
+The observed CPU cost is primarily acquisition and writing, with limited direct
+monitor overhead. Keep the wake policy and source samples intact. A follow-up
+optimization should profile those paths with continuity, rate and quality retained.
+A full screen-off repeat with a complete unplugged idle phase remains needed
+for the strict protocol. An efficiency acceptance decision remains open.

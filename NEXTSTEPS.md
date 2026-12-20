@@ -30,10 +30,10 @@ jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
 
 1. Finish the authorized readiness checks in
    `docs/exec-plans/active/M8_RELEASE_READINESS.md`. Candidate signatures,
-   privacy audits, checksums and APK inventory are verified. Collect the
-   isolated 30-minute recorder run, resolve the
-   carried acceptance gates and keep publication held pending separate
-   authorization. M8.9 is complete in
+   privacy audits, checksums and APK inventory are verified. The 30-minute
+   recorder evidence is collected. Resolve the strict screen-off/idle check,
+   measured recorder efficiency and carried acceptance gates. Keep publication
+   held pending separate authorization. M8.9 is complete in
    `docs/exec-plans/active/M8_SIGNED_UPGRADE.md`. Signed x86_64 version 4002
    installed over 4001 and preserved the original trip, raw archive and settings.
    A new recording saved. All four source CI jobs 50512854737 (`426cc3c`) passed.
@@ -86,16 +86,13 @@ jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
 
 ## Pre-release recorder profiling follow-up
 
-Defer profiling during the remaining hardening work; complete it before release.
-Profile the native recorder's ~41% one-core CPU baseline, separate monitor overhead,
-and investigate delivered ~200 Hz motion against 100 Hz requests before choosing
-an optimization. Measure a longer unplugged battery/thermal interval with motion
-continuity verified. Preserve recorder-owned CPU wakefulness and quality flags;
-do not obtain lower drain by losing evidence. Record the measured optimization
-or acceptance rationale and rerun affected continuity/lifecycle checks before
-lifting the release hold. See `docs/reference/PERFORMANCE_BASELINE_V1.md` and the
-performance gates in `docs/reference/release-checklist.yaml`. This follow-up does
-not reopen M8.2's completed baseline or activate a new numbered roadmap substep.
+The [M8.10 readiness ledger](docs/reference/M8_RELEASE_READINESS_V1.md) records
+about 40% of one core across a 30-minute unplugged run, with most cost on the IMU
+and writer threads. Delivered motion was about 201 Hz against a 100 Hz request.
+One screen-on sample and incomplete idle prevent a strict protocol pass.
+Repeat the strict window and record a measured optimization or efficiency
+acceptance rationale before lifting the release hold. Preserve recorder-owned
+CPU wakefulness, raw samples and quality flags across any optimization.
 
 ## Deferred M7 acceptance / future ordinary trip
 
