@@ -21,15 +21,19 @@ disabled. The local neural narrator remains unavailable. M6.8 active-driver,
 recovery, performance, vehicle and OEM acceptance carries forward; no live
 Guardian operation is authorized by this handoff.
 
-## P0 — Distribution hold before M8.10
+## P0 — M8.10 readiness checks and distribution hold
 
 Pinned exported-file quality intake and the future routine-trip procedure pass
 42 affected host tests, module smoke, repository checks and all four source CI
 jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
 `m7-wrapup-v1-result.json`.
 
-1. Keep distribution held pending explicit M8.10 authorization and the applicable
-   gates in `docs/reference/release-checklist.yaml`. M8.9 is complete in
+1. Finish the authorized readiness checks in
+   `docs/exec-plans/active/M8_RELEASE_READINESS.md`. Candidate signatures,
+   privacy audits, checksums and APK inventory are verified. Collect the
+   isolated 30-minute recorder run, finish private reporting, resolve the
+   carried acceptance gates and keep publication held pending separate
+   authorization. M8.9 is complete in
    `docs/exec-plans/active/M8_SIGNED_UPGRADE.md`. Signed x86_64 version 4002
    installed over 4001 and preserved the original trip, raw archive and settings.
    A new recording saved. All four source CI jobs 50512854737 (`426cc3c`) passed.

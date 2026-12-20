@@ -79,7 +79,11 @@ permissions, raw retention and the original 80-chunk trip byte for byte. A new
 trip saved and both completed entries appeared in History. All 40 local signing
 and custody tests, repository contracts, candidate audits and all four source CI
 jobs 50512854737 (`426cc3c`) passed. Physical ARM and signed-in provider paths
-remain untested. No runtime or schema change. Stop before M8.10 distribution.
+remain untested. No runtime or schema change. M8.10 readiness checks are active
+in `docs/exec-plans/active/M8_RELEASE_READINESS.md`. Actual candidate signatures,
+checksums, APK size and packaged privacy rechecks passed. Sustained physical
+recorder evidence, private reporting and carried acceptance remain open.
+Publication remains held pending separate authorization and release gates.
 See `docs/reference/M7_HANDOFF_V1.md` and `M7_WRAPUP_HANDOFF.md` in active plans.
 
 Maintainer-authorized sequencing exception (2026-11-11): M7.1 and subsequently M7.2 development may

@@ -1,0 +1,58 @@
+# Execution Plan — M8.10 release readiness
+
+**Status:** Active — readiness checks only
+**Owner:** maintainer and agent
+**Milestone:** M8.10
+
+## Scope
+
+The maintainer authorized remaining release checks after M8.9 and requested a
+readiness report. Verify the existing signed 0.1.0 build 2 artifacts and source
+provenance. Draft local release notes and reconcile every checklist gate. Keep
+the distribution hold active. Publication requires a later explicit instruction.
+
+Use the release checklist, M7 handoff, signed upgrade evidence, performance
+baseline and security policy. Preserve the ordinary phone app and user data.
+Any longer recorder workload uses the isolated native QA package. Preserve
+recording policy, delivered samples and all quality flags.
+
+## Validation
+
+- [x] Verify candidate APKs, source CI, permissions, checksums, size and secret scan.
+- [ ] Confirm private reporting and update the security policy after approval.
+- [ ] Quantify monitor overhead, recorder CPU and delivered sensor rates.
+- [ ] Measure a longer unplugged screen-off recording and assess battery, thermal and continuity evidence.
+- [ ] Prepare local release materials and resolve or identify open acceptance gates.
+- [ ] Report actual readiness and stop at the publication hold.
+
+M8.8 and M8.9 prove the tested emulator paths. Physical ARM, OEM and vehicle
+acceptance, signed-in provider operation and deferred model/Guardian gates
+require separate evidence or an explicit release-scope disposition. Keep these
+distinctions in the release readiness report.
+
+## Checkpoint
+
+The [readiness ledger](../../reference/M8_RELEASE_READINESS_V1.md) identifies the
+exact signed candidate, verified artifacts and outstanding gates. A local release
+notes draft and verification report are in `.dart_tool/m8-release-readiness/`.
+Private reporting is disabled at the initial GitHub check. The maintainer was
+asked to authorize enablement and the corresponding SECURITY.md instructions.
+
+The isolated profile controller accepts a 30-minute recording window alongside
+its original 10-minute default. It reports observer-thread CPU separately from
+process CPU, matched recorder-thread tick deltas by role, and Android thermal
+status when available. Production recorder behavior and the signed candidate are
+unchanged. All 13 existing host operator tests, local compilation and profile
+lint passed. The documented temporary Windows path-escaping correction resolved
+the initial tooling failure, and the original ignored file was restored.
+
+The physical Tecno has the isolated QA APK
+`443f4cd52914e207452067b1bceb7493ecd2859d609a95161fe098bd08c45d3e`.
+The controller reached `ready_to_unplug_and_lock` after taking the ordinary app
+preservation fingerprint. Unplugging and locking start the autonomous window
+after a 10-second settle. Allow about 35 minutes for recording, idle and
+finalization. Collect with `tool/performance_device.mjs --phase collect` and the
+ignored `.dart_tool/m8-release-readiness/recorder-before.json` checkpoint after
+reconnection. Before starting or repeating anything, inspect the existing run's
+aggregate progress; preserve a failed run for scoped diagnosis. No physical
+pass is recorded until collection and verification succeed.

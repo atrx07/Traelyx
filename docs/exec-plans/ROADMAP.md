@@ -51,7 +51,9 @@ with all four source CI jobs 44343328446 (`6409795`) passing. M8.8
 APK on a fresh offline API 37 emulator with 16 KiB pages. M8.9
 [signed upgrade](active/M8_SIGNED_UPGRADE.md) is complete on that emulator.
 The original trip and preference survived and a new trip saved. All four source
-CI jobs 50512854737 (`426cc3c`) passed. M8.10 distribution remains held.
+CI jobs 50512854737 (`426cc3c`) passed. M8.10
+[release readiness checks](active/M8_RELEASE_READINESS.md) are active.
+Distribution remains held until the applicable gates and separate authorization.
 CPU/battery, physical/OEM/vehicle and deferred acceptance limits remain carried.
 M7 remains deferred acceptance, not complete.
 

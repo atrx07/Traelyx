@@ -20,13 +20,15 @@ async function main() {
   const options = {};
   for (let index = 2; index < process.argv.length; index += 2) {
     const key = process.argv[index];
-    if (!['--adb', '--serial', '--phase', '--checkpoint', '--output'].includes(key) || !process.argv[index + 1]) {
+    if (!['--adb', '--serial', '--phase', '--checkpoint', '--output', '--recording-seconds'].includes(key) || !process.argv[index + 1]) {
       throw new Error('invalid_arguments');
     }
     options[key.slice(2)] = process.argv[index + 1];
   }
   if (!options.adb || !/^[A-Za-z0-9_.:-]+$/.test(options.serial ?? '') ||
       !['replay', 'recorder', 'collect'].includes(options.phase)) throw new Error('invalid_scope');
+  if (options['recording-seconds'] !== undefined &&
+      (options.phase !== 'recorder' || !['600', '1800'].includes(options['recording-seconds']))) throw new Error('invalid_recording_duration');
   localArtifact(options.checkpoint);
   if (options.output) localArtifact(options.output);
   const adb = async (args, timeout = 20000) => (await execFile(options.adb, ['-s', options.serial, ...args],
@@ -42,10 +44,11 @@ async function main() {
     await writeFile(options.checkpoint, JSON.stringify(baseline), { flag: 'wx' });
     process.stdout.write(`Starting isolated profile QA ${options.phase}; main recorder/Guardian/preferences fingerprinted.\n`);
     if (options.phase === 'recorder') {
+      const duration = options['recording-seconds'] ?? '600';
       await adb(['shell', 'input', 'keyevent', '224']);
       await adb(['shell', 'am', 'start', '-W', '-n',
         `${qa}/io.github.atrx07.traelyx.recorder.PerformanceControlActivity`,
-        '-a', 'io.github.atrx07.traelyx.PERFORMANCE_START']);
+        '-a', 'io.github.atrx07.traelyx.PERFORMANCE_START', '--ei', 'recording_seconds', duration]);
       const deadline = Date.now() + 45000;
       while (Date.now() < deadline) {
         let state;

@@ -40,13 +40,15 @@ class PerformanceControlService : Service() {
             return START_NOT_STICKY
         }
         if (intent?.action != START || running) return START_NOT_STICKY
+        val recordingSeconds = intent.getIntExtra(RECORDING_SECONDS_EXTRA, DEFAULT_RECORDING_SECONDS)
+        check(recordingSeconds == DEFAULT_RECORDING_SECONDS || recordingSeconds == SUSTAINED_RECORDING_SECONDS)
         running = true
         if (Build.VERSION.SDK_INT >= 26) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL, "Isolated performance QA", NotificationManager.IMPORTANCE_LOW))
         }
         notifyPhase("Preparing isolated recorder; keep USB connected", foreground = true)
-        Thread(::runMeasurement, "traelyx-performance-qa").start()
+        Thread({ runMeasurement(recordingSeconds) }, "traelyx-performance-qa").start()
         return START_NOT_STICKY
     }
 
@@ -101,6 +103,8 @@ class PerformanceControlService : Service() {
         val started = SystemClock.elapsedRealtime()
         val uptime = SystemClock.uptimeMillis()
         val cpu = Process.getElapsedCpuTime()
+        val observerCpu = SystemClock.currentThreadTimeMillis()
+        val threadCpuBefore = recorderThreadTicks()
         val samples = JSONArray()
         var screenOn = 0
         while (SystemClock.elapsedRealtime() - started < seconds * 1000L) {
@@ -110,6 +114,7 @@ class PerformanceControlService : Service() {
             samples.put(JSONObject().put("offset_ms", SystemClock.elapsedRealtime() - started)
                 .put("cpu_ms", Process.getElapsedCpuTime() - cpu).put("pss_kib", Debug.getPss())
                 .put("temperature_tenths_c", current.getInt("temperature_tenths_c"))
+                .put("thermal_status", if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus else JSONObject.NULL)
                 .put("plugged", current.getInt("plugged")).put("battery_status", current.getInt("status")))
             writeJson("performance-$name-partial-v1.json", JSONObject().put("contract_version", 1)
                 .put("duration_ms", SystemClock.elapsedRealtime() - started)
@@ -127,12 +132,43 @@ class PerformanceControlService : Service() {
         }
         val last = battery()
         check(last.getInt("plugged") == 0 && last.getInt("status") == BatteryManager.BATTERY_STATUS_DISCHARGING)
+        val threadCpuAfter = recorderThreadTicks()
+        val recorderTicks = JSONObject()
+        for ((tid, before) in threadCpuBefore) {
+            val after = threadCpuAfter[tid] ?: continue
+            if (after.role == before.role && after.ticks >= before.ticks) {
+                recorderTicks.put(before.role, recorderTicks.optLong(before.role) + after.ticks - before.ticks)
+            }
+        }
         return JSONObject().put("duration_ms", SystemClock.elapsedRealtime() - started)
             .put("uptime_ms", SystemClock.uptimeMillis() - uptime)
-            .put("cpu_ms", Process.getElapsedCpuTime() - cpu).put("battery_start", initial)
+            .put("cpu_ms", Process.getElapsedCpuTime() - cpu)
+            .put("observer_thread_cpu_ms", SystemClock.currentThreadTimeMillis() - observerCpu)
+            .put("matched_recorder_thread_cpu_ticks", recorderTicks)
+            .put("battery_start", initial)
             .put("battery_end", last).put("samples", samples).put("screen_on_samples", screenOn)
             .put("screen_off_verified", screenOn == 0)
     }
+
+    private data class ThreadTicks(val role: String, val ticks: Long)
+
+    private fun recorderThreadTicks(): Map<String, ThreadTicks> =
+        File("/proc/self/task").listFiles().orEmpty().mapNotNull { task ->
+            // Linux may truncate thread names. Only export totals for known recorder roles.
+            runCatching {
+                val stat = File(task, "stat").readText()
+                val name = stat.substringAfter('(').substringBeforeLast(')')
+                val role = when {
+                    name.startsWith("traelyx-imu") || name.endsWith("imu-acquisition") -> "imu"
+                    name.startsWith("traelyx-gnss") || name.endsWith("gnss-acquisition") ||
+                        name.endsWith("nss-acquisition") -> "gnss"
+                    name.startsWith("traelyx-tele") || name.endsWith("elemetry-writer") -> "writer"
+                    else -> return@runCatching null
+                }
+                val fields = stat.substringAfterLast(") ").trim().split(Regex("\\s+"))
+                task.name to ThreadTicks(role, fields[11].toLong() + fields[12].toLong())
+            }.getOrNull()
+        }.toMap()
 
     private fun await(name: String, timeout: Long, predicate: () -> Boolean) {
         stage = name
@@ -144,13 +180,14 @@ class PerformanceControlService : Service() {
         check(predicate())
     }
 
-    private fun runMeasurement() {
+    private fun runMeasurement(recordingSeconds: Int) {
         val report = JSONObject().put("contract_version", 1).put("api", Build.VERSION.SDK_INT)
             .put("build_mode", "profile_native_qa").put("phase", "recorder")
             .put("controller", "independent_monitor_no_cpu_lock_during_recording")
             .put("recorder_power_policy_version", RECORDER_POWER_POLICY_VERSION)
             .put("idle_control", "CPU-awake observer; not deep-suspend device idle")
             .put("phase_order", "recording_then_post_recording_instrumented_idle")
+            .put("requested_recording_seconds", recordingSeconds)
             .put("screen_timeout_ms", Settings.System.getInt(contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, -1))
         var id: String? = null
         var passed = false
@@ -169,7 +206,7 @@ class PerformanceControlService : Service() {
                 }
             }
             progress("ready_to_unplug_and_lock")
-            notifyPhase("Ready: unplug USB, press Power once to lock, leave unused for 15 minutes")
+            notifyPhase("Ready: unplug USB, press Power once to lock, leave unused for ${recordingSeconds / 60 + 5} minutes")
             await("awaiting_unplug", 1_800_000) {
                 battery().let { it.getInt("plugged") == 0 && it.getInt("status") == BatteryManager.BATTERY_STATUS_DISCHARGING }
             }
@@ -180,7 +217,7 @@ class PerformanceControlService : Service() {
             val before = RecorderService.queryTelemetryHealth()
             val epoch = requireNotNull(RecorderService.queryState(this).startedAtElapsedRealtimeNanos)
             val windowStart = SystemClock.elapsedRealtimeNanos() - epoch
-            val measured = observe("recording_baseline", 600)
+            val measured = observe("recording_baseline", recordingSeconds)
             val windowEnd = SystemClock.elapsedRealtimeNanos() - epoch
             val after = RecorderService.queryTelemetryHealth()
             check(RecorderService.queryState(this).let { it.isActive && it.tripId == id && it.errorCode == null })
@@ -313,6 +350,9 @@ class PerformanceControlService : Service() {
     companion object {
         const val START = "io.github.atrx07.traelyx.PERFORMANCE_START"
         const val CANCEL = "io.github.atrx07.traelyx.PERFORMANCE_CANCEL"
+        const val RECORDING_SECONDS_EXTRA = "recording_seconds"
+        const val DEFAULT_RECORDING_SECONDS = 600
+        const val SUSTAINED_RECORDING_SECONDS = 1800
         private const val QA_PACKAGE = "io.github.atrx07.traelyx.hardening"
         private const val CHANNEL = "isolated_performance_qa_v1"
         private const val NOTICE = 7302
