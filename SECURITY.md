@@ -51,6 +51,15 @@ The release private key is controlled by the maintainer. It must not be generate
 
 Follow `docs/governance/DEPENDENCY_POLICY.md`. New dependencies need license, maintenance, security, binary-size, and data-flow review.
 
-## Vulnerability reporting placeholder
+## Report a vulnerability privately
 
-Before public release, replace this section with a project-specific private security contact or GitHub Security Advisories workflow. Do not encourage public disclosure of active vulnerabilities before a fix is available.
+Use [Report a vulnerability](https://github.com/atrx07/Traelyx/security/advisories/new)
+to send a private report to the maintainer through GitHub Security Advisories.
+Use the private form for security reports and keep active vulnerabilities out of
+public issues and discussions.
+
+Include the affected Traelyx version or commit, Android version if relevant, and
+a short description of what happened and what data or functionality is affected.
+Share only redacted evidence. Remove precise routes, trip exports, account
+details, tokens, API keys, and signing material. The maintainer can follow up in
+the private report to coordinate a fix and disclosure.

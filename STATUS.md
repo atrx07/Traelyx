@@ -81,8 +81,9 @@ and custody tests, repository contracts, candidate audits and all four source CI
 jobs 50512854737 (`426cc3c`) passed. Physical ARM and signed-in provider paths
 remain untested. No runtime or schema change. M8.10 readiness checks are active
 in `docs/exec-plans/active/M8_RELEASE_READINESS.md`. Actual candidate signatures,
-checksums, APK size and packaged privacy rechecks passed. Sustained physical
-recorder evidence, private reporting and carried acceptance remain open.
+checksums, APK size and packaged privacy rechecks passed. GitHub private
+vulnerability reporting is enabled and verified, with instructions in
+`SECURITY.md`. Sustained recorder evidence and carried acceptance remain open.
 Publication remains held pending separate authorization and release gates.
 See `docs/reference/M7_HANDOFF_V1.md` and `M7_WRAPUP_HANDOFF.md` in active plans.
 

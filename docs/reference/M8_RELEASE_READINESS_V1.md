@@ -39,7 +39,7 @@ values printed. The local reports and release notes draft are under ignored
 | Backup, transfer and permissions | Packaged audit passed for all three candidate APK hashes. OEM execution remains outside the audit. |
 | Cloud authorization and payload | No Supabase source changed since the M8.3 audit. M8.5 changed provider failure text and settings feedback. No request contract or live provider acceptance change. |
 | Artifact credentials | Common secret-pattern and forbidden filename scan passed on the actual signed candidates. |
-| Private reporting | GitHub private vulnerability reporting is disabled at first check. Enablement and published policy confirmation are pending. |
+| Private reporting | GitHub private vulnerability reporting is enabled and verified through the repository API. The [security policy](../../SECURITY.md) links to the private form. |
 | APK and model size | All APK byte sizes match M8.7. No bundled model artifacts. Arm64 is under the provisional size budget. |
 | Critical regression and recorder cost | Candidate source suites and signed emulator smoke passed. Physical recorder CPU, delivered sensor rates, and sustained thermal/battery assessment pending. |
 | Checksums, notes and known limits | Checksums reverified. Local release notes drafted with device limits and version-1 scoring. Publication stays separate. |

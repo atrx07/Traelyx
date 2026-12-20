@@ -31,7 +31,7 @@ jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
 1. Finish the authorized readiness checks in
    `docs/exec-plans/active/M8_RELEASE_READINESS.md`. Candidate signatures,
    privacy audits, checksums and APK inventory are verified. Collect the
-   isolated 30-minute recorder run, finish private reporting, resolve the
+   isolated 30-minute recorder run, resolve the
    carried acceptance gates and keep publication held pending separate
    authorization. M8.9 is complete in
    `docs/exec-plans/active/M8_SIGNED_UPGRADE.md`. Signed x86_64 version 4002
@@ -80,10 +80,9 @@ jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
    acceptance remain open. Ordinary installed app/data remain unchanged.
 2. Keep the distribution hold and deferred acceptance ledger visible through M8.
    Passing software/build tests never waives physical or scientific gates.
-3. Confirm a private vulnerability-reporting channel before publication; SECURITY.md
-   still needs the maintainer-specific contact/workflow. Packaged backup/transfer
-   exclusions must be reviewed for the actual release artifact. No hosted settings
-   or contact details were changed by the audit.
+3. GitHub private vulnerability reporting is enabled and verified.
+   `SECURITY.md` directs researchers to the private report form. The actual
+   candidate APKs passed the packaged backup and transfer checks.
 
 ## Pre-release recorder profiling follow-up
 

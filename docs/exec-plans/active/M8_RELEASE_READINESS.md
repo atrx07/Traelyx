@@ -19,7 +19,7 @@ recording policy, delivered samples and all quality flags.
 ## Validation
 
 - [x] Verify candidate APKs, source CI, permissions, checksums, size and secret scan.
-- [ ] Confirm private reporting and update the security policy after approval.
+- [x] Enable and verify private reporting with maintainer approval and update the security policy.
 - [ ] Quantify monitor overhead, recorder CPU and delivered sensor rates.
 - [ ] Measure a longer unplugged screen-off recording and assess battery, thermal and continuity evidence.
 - [ ] Prepare local release materials and resolve or identify open acceptance gates.
@@ -35,8 +35,9 @@ distinctions in the release readiness report.
 The [readiness ledger](../../reference/M8_RELEASE_READINESS_V1.md) identifies the
 exact signed candidate, verified artifacts and outstanding gates. A local release
 notes draft and verification report are in `.dart_tool/m8-release-readiness/`.
-Private reporting is disabled at the initial GitHub check. The maintainer was
-asked to authorize enablement and the corresponding SECURITY.md instructions.
+The maintainer authorized GitHub private vulnerability reporting. The setting
+was enabled and the repository API returned `enabled: true`. The security
+policy links to the private report form. Verification did not submit a report.
 
 The isolated profile controller accepts a 30-minute recording window alongside
 its original 10-minute default. It reports observer-thread CPU separately from
