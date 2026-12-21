@@ -97,7 +97,8 @@ about 40% of one core across a 30-minute unplugged run, with most cost on the IM
 and writer threads. Delivered motion was about 201 Hz against a 100 Hz request.
 The two reruns finalized with about 101 Hz motion and zero GNSS fixes. Android
 terminated the isolated QA process during idle on both attempts. Investigate
-the idle control before repeating the long recording. Record a measured
+the sampling gap in the standalone idle control before repeating the long
+recording. Record a measured
 optimization or efficiency acceptance rationale and resolve the strict protocol
 before lifting the release hold. Preserve recorder-owned CPU wakefulness,
 raw samples and quality flags across any optimization.

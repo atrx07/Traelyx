@@ -138,3 +138,11 @@ level moved from 33% to 31%, with reported battery temperature of 34–35 °C
 and Android thermal status 0 at every recorder probe. The incomplete idle
 control leaves attributable battery drain unresolved. The private QA backup
 and scoped cleanup passed, and the ordinary app fingerprints still matched.
+
+The standalone idle diagnostic used the same QA observer without a recorder
+workload. The two saved probes were screen-off and discharging. The last probe
+was at 10.131 seconds, and the controller wrote an incomplete result 228
+seconds after its last partial write. No new process termination was recorded.
+The gap is consistent with suspended or restricted execution, with the cause
+unverified. Ordinary app fingerprints matched. The paired battery and idle
+acceptance remains open.

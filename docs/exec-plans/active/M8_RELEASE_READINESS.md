@@ -125,3 +125,34 @@ was at 40.197 seconds. Both decoders agreed on 1,843 intact chunks, zero GNSS
 fixes and successful finalization. The scoped backup and cleanup completed,
 and ordinary app fingerprints matched. Investigate the separate idle control
 before repeating another full recording run.
+
+### Standalone idle diagnostic
+
+Use the isolated profile QA APK and `tool/performance_device.mjs --phase idle`
+to rehearse the same three-minute, instrumented idle observer independently of
+recording. The shell-protected entry point waits for USB unplug and manual
+screen lock before collecting. It checks that the QA recorder is idle and
+leaseless at preflight and completion. The observer uses the existing bounded
+QA CPU lease. Production service configuration, permissions, and APKs are outside
+this change.
+
+Use a fresh ignored host checkpoint for each attempt and archive any previous
+idle-only progress, partial and result files before repeat. The standalone mode
+keeps its files separate from paired recording evidence. Probes record relative
+elapsed time and screen-interactive state. The collector can recover an
+interrupted idle partial as incomplete and rechecks ordinary app data. Verify
+the process outcome and elapsed versus uptime after a four-minute unplugged
+handoff. A standalone diagnostic evaluates the observer's survival and cannot
+substitute for a paired sustained recording and idle measurement.
+
+The isolated QA build
+`091b0a9e5153ec58579452d1473608d137b4ffd55699eb02da9b82a7c121be02`
+compiled and passed profile lint, 38 native recorder tests, 13 host operator
+tests, and repository validation. The exact APK was verified on the Tecno.
+The standalone controller reached `ready_to_unplug_and_lock` with no active
+QA recorder. The two saved probes showed the screen off and battery
+discharging. The last probe was at 10.131 seconds. The controller wrote a
+failure report 228 seconds after the last partial file update. Android had no
+new process termination record. The long gap is consistent with suspended or
+restricted execution. The reason for the gap is unverified, and the standalone
+run could not establish an idle baseline. The ordinary app fingerprints matched.

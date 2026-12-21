@@ -26,6 +26,7 @@ class PerformanceControlService : Service() {
     @Volatile private var canceled = false
     @Volatile private var running = false
     private var stage = "preflight"
+    private var progressName = RECORDER_PROGRESS_NAME
     private var idleCpuLease: RecorderCpuLease? = null
     private val journal get() = File(noBackupFilesDir, JOURNAL_NAME)
     private val power get() = getSystemService(PowerManager::class.java)
@@ -39,22 +40,33 @@ class PerformanceControlService : Service() {
             if (!running) stopSelf()
             return START_NOT_STICKY
         }
-        if (intent?.action != START || running) return START_NOT_STICKY
-        val recordingSeconds = intent.getIntExtra(RECORDING_SECONDS_EXTRA, DEFAULT_RECORDING_SECONDS)
-        check(recordingSeconds == DEFAULT_RECORDING_SECONDS || recordingSeconds == SUSTAINED_RECORDING_SECONDS)
+        val action = intent?.action
+        if (running || (action != START && action != START_IDLE)) return START_NOT_STICKY
+        val idleOnly = action == START_IDLE
+        if (idleOnly && (journal.exists() || File(noBackupFilesDir, IDLE_PROGRESS_NAME).exists())) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        val recordingSeconds = if (idleOnly) 0 else
+            requireNotNull(intent).getIntExtra(RECORDING_SECONDS_EXTRA, DEFAULT_RECORDING_SECONDS)
+        check(idleOnly || recordingSeconds == DEFAULT_RECORDING_SECONDS || recordingSeconds == SUSTAINED_RECORDING_SECONDS)
+        progressName = if (idleOnly) IDLE_PROGRESS_NAME else RECORDER_PROGRESS_NAME
         running = true
         if (Build.VERSION.SDK_INT >= 26) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
                 NotificationChannel(CHANNEL, "Isolated performance QA", NotificationManager.IMPORTANCE_LOW))
         }
-        notifyPhase("Preparing isolated recorder; keep USB connected", foreground = true)
-        Thread({ runMeasurement(recordingSeconds) }, "traelyx-performance-qa").start()
+        notifyPhase(if (idleOnly) "Preparing idle diagnostic; keep USB connected"
+            else "Preparing isolated recorder; keep USB connected", foreground = true)
+        Thread({ if (idleOnly) runIdleDiagnostic() else runMeasurement(recordingSeconds) },
+            "traelyx-performance-qa").start()
         return START_NOT_STICKY
     }
 
     private fun notifyPhase(message: String, foreground: Boolean = false) {
         val open = PendingIntent.getActivity(this, 91,
-            Intent(this, PerformanceControlActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            Intent(this, PerformanceControlActivity::class.java).putExtra(VIEW_IDLE_EXTRA, progressName == IDLE_PROGRESS_NAME),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val cancel = PendingIntent.getService(this, 92,
             Intent(this, PerformanceControlService::class.java).setAction(CANCEL),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
@@ -79,7 +91,7 @@ class PerformanceControlService : Service() {
 
     private fun progress(name: String, elapsed: Long = 0) {
         stage = name
-        writeJson("performance-progress-v1.json", JSONObject().put("contract_version", 1)
+        writeJson(progressName, JSONObject().put("contract_version", 1)
             .put("stage", name).put("elapsed_seconds", elapsed))
     }
 
@@ -110,8 +122,10 @@ class PerformanceControlService : Service() {
         while (SystemClock.elapsedRealtime() - started < seconds * 1000L) {
             check(!canceled)
             val current = battery()
-            if (power.isInteractive) screenOn++
+            val screenInteractive = power.isInteractive
+            if (screenInteractive) screenOn++
             samples.put(JSONObject().put("offset_ms", SystemClock.elapsedRealtime() - started)
+                .put("screen_interactive", screenInteractive)
                 .put("cpu_ms", Process.getElapsedCpuTime() - cpu).put("pss_kib", Debug.getPss())
                 .put("temperature_tenths_c", current.getInt("temperature_tenths_c"))
                 .put("thermal_status", if (Build.VERSION.SDK_INT >= 29) power.currentThermalStatus else JSONObject.NULL)
@@ -173,11 +187,69 @@ class PerformanceControlService : Service() {
     private fun await(name: String, timeout: Long, predicate: () -> Boolean) {
         stage = name
         val end = SystemClock.elapsedRealtime() + timeout
+        var nextRenewal = SystemClock.elapsedRealtime() + RECORDER_CPU_RENEWAL_MILLIS
         while (!predicate() && SystemClock.elapsedRealtime() < end) {
             check(!canceled)
+            if (SystemClock.elapsedRealtime() >= nextRenewal) {
+                idleCpuLease?.let { check(it.renew()) }
+                nextRenewal = SystemClock.elapsedRealtime() + RECORDER_CPU_RENEWAL_MILLIS
+            }
             SystemClock.sleep(250)
         }
         check(predicate())
+    }
+
+    private fun checkIsolatedAndIdle() {
+        check(getString(io.github.atrx07.traelyx.R.string.traelyx_firebase_app_id).isEmpty())
+        check(com.google.firebase.FirebaseApp.getApps(this).isEmpty())
+        check(!io.github.atrx07.traelyx.guardian.AndroidGuardianProviderMarker(this).present())
+        check(RecorderService.queryState(this).lifecycleState == RecorderLifecycleState.IDLE)
+        check(!journal.exists())
+    }
+
+    private fun runIdleDiagnostic() {
+        val report = JSONObject().put("contract_version", 1).put("api", Build.VERSION.SDK_INT)
+            .put("build_mode", "profile_native_qa").put("phase", "idle")
+            .put("idle_control", "standalone CPU-awake observer; no recorder workload")
+            .put("requested_idle_seconds", IDLE_SECONDS)
+        var passed = false
+        try {
+            progress("idle_preflight")
+            checkIsolatedAndIdle()
+            check(!RecorderService.queryCpuLeaseHeld())
+            idleCpuLease = RecorderCpuLease(AndroidRecorderCpuLock(this, "Traelyx:QaIdleObserverV1"),
+                SystemClock::elapsedRealtime)
+            check(requireNotNull(idleCpuLease).start())
+            progress("ready_to_unplug_and_lock")
+            notifyPhase("Idle ready: unplug USB, press Power once to lock, leave unused for 4 minutes")
+            await("awaiting_unplug", 300_000) {
+                battery().let { it.getInt("plugged") == 0 && it.getInt("status") == BatteryManager.BATTERY_STATUS_DISCHARGING }
+            }
+            await("awaiting_manual_screen_lock", 300_000) { !power.isInteractive }
+            SystemClock.sleep(10_000)
+            check(!power.isInteractive && battery().getInt("plugged") == 0)
+            notifyPhase("Idle diagnostic: keep unplugged and locked")
+            val idle = observe("idle_only_baseline", IDLE_SECONDS)
+            report.put("instrumented_idle", idle)
+            stage = "idle_screen_or_recorder_state"
+            check(idle.getBoolean("screen_off_verified"))
+            checkIsolatedAndIdle()
+            check(!RecorderService.queryCpuLeaseHeld())
+            stage = "idle_lease_release"
+            check(requireNotNull(idleCpuLease).release())
+            passed = true
+        } catch (_: Throwable) {
+            report.put("failed_stage", stage)
+        } finally {
+            idleCpuLease?.release()
+            idleCpuLease = null
+            report.put("passed", passed)
+            writeJson("performance-idle-result-v1.json", report)
+            progress(if (passed) "complete" else "failed")
+            stopForeground(STOP_FOREGROUND_REMOVE)
+            running = false
+            stopSelf()
+        }
     }
 
     private fun runMeasurement(recordingSeconds: Int) {
@@ -199,10 +271,7 @@ class PerformanceControlService : Service() {
         var id: String? = null
         var passed = false
         try {
-            check(getString(io.github.atrx07.traelyx.R.string.traelyx_firebase_app_id).isEmpty())
-            check(com.google.firebase.FirebaseApp.getApps(this).isEmpty())
-            check(!io.github.atrx07.traelyx.guardian.AndroidGuardianProviderMarker(this).present())
-            check(RecorderService.queryState(this).lifecycleState == RecorderLifecycleState.IDLE)
+            checkIsolatedAndIdle()
             val finalizations = AtomicRecorderFinalizationStore(this)
             check(finalizations.loadAll().let { it.records.isEmpty() && it.invalidRecordCount == 0 })
             id = requireNotNull(RecorderService.requestStart(this).tripId)
@@ -247,7 +316,7 @@ class PerformanceControlService : Service() {
                 .put("passed", false).put("failed_stage", "idle_not_completed_after_finalization"))
             SystemClock.sleep(5_000)
             notifyPhase("Post-recording idle baseline: keep unplugged and locked")
-            report.put("instrumented_idle", observe("idle_baseline", 180))
+            report.put("instrumented_idle", observe("idle_baseline", IDLE_SECONDS))
             val store = AtomicFileTelemetryChunkStore(this)
             val catalog = store.scanMetadata(id)
             check(catalog.corruptChunkCount == 0 && catalog.orphanedWriteCount == 0 && catalog.orderingViolationCount == 0)
@@ -359,11 +428,16 @@ class PerformanceControlService : Service() {
 
     companion object {
         const val START = "io.github.atrx07.traelyx.PERFORMANCE_START"
+        const val START_IDLE = "io.github.atrx07.traelyx.PERFORMANCE_START_IDLE"
         const val CANCEL = "io.github.atrx07.traelyx.PERFORMANCE_CANCEL"
         const val RECORDING_SECONDS_EXTRA = "recording_seconds"
+        const val VIEW_IDLE_EXTRA = "view_idle"
         const val JOURNAL_NAME = "performance-recorder-journal-v1.json"
+        const val RECORDER_PROGRESS_NAME = "performance-progress-v1.json"
+        const val IDLE_PROGRESS_NAME = "performance-idle-progress-v1.json"
         const val DEFAULT_RECORDING_SECONDS = 600
         const val SUSTAINED_RECORDING_SECONDS = 1800
+        private const val IDLE_SECONDS = 180
         private const val QA_PACKAGE = "io.github.atrx07.traelyx.hardening"
         private const val CHANNEL = "isolated_performance_qa_v1"
         private const val NOTICE = 7302

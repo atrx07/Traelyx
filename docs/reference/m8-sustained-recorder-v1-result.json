@@ -138,5 +138,17 @@
     "owned_qa_fixture_privately_backed_up_and_verified": true,
     "only_journal_owned_qa_fixture_cleaned": true
   },
+  "standalone_idle_diagnostic": {
+    "status": "incomplete_sampling_gap",
+    "qa_apk_sha256": "091b0a9e5153ec58579452d1473608d137b4ffd55699eb02da9b82a7c121be02",
+    "requested_idle_seconds": 180,
+    "last_probe_seconds": 10.131,
+    "last_partial_elapsed_seconds": 10.158,
+    "last_partial_uptime_seconds": 10.158,
+    "unplugged_discharging_screen_off_probes": 2,
+    "final_report_seconds_after_partial_file_update": 228,
+    "new_process_termination_record": false,
+    "ordinary_recorder_guardian_preferences_match": true
+  },
   "release_disposition": "Three attempts supply sustained recording evidence. Strict continuously screen-off and complete unplugged idle checks remain open. The CPU observations used different delivered motion rates and GNSS conditions. No recorder optimization or efficiency acceptance asserted."
 }

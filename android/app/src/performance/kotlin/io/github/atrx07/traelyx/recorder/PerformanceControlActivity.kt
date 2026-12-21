@@ -16,6 +16,10 @@ import org.json.JSONObject
 class PerformanceControlActivity : Activity() {
     private lateinit var status: TextView
     private var recordingSeconds = PerformanceControlService.DEFAULT_RECORDING_SECONDS
+    private val idleOnly get() = intent.action == PerformanceControlService.START_IDLE ||
+        intent.getBooleanExtra(PerformanceControlService.VIEW_IDLE_EXTRA, false)
+    private val progressName get() = if (idleOnly) PerformanceControlService.IDLE_PROGRESS_NAME
+        else PerformanceControlService.RECORDER_PROGRESS_NAME
     private val handler = Handler(Looper.getMainLooper())
     private val refresh = object : Runnable {
         override fun run() {
@@ -37,17 +41,21 @@ class PerformanceControlActivity : Activity() {
                     PerformanceControlService::class.java).setAction(PerformanceControlService.CANCEL)) }
             })
         })
-        if (intent.action == PerformanceControlService.START && savedInstanceState == null &&
-            !File(noBackupFilesDir, PerformanceControlService.JOURNAL_NAME).exists()) {
+        val action = intent.action
+        if ((action == PerformanceControlService.START || action == PerformanceControlService.START_IDLE) &&
+            savedInstanceState == null && !File(noBackupFilesDir, PerformanceControlService.JOURNAL_NAME).exists() &&
+            (!idleOnly || !File(noBackupFilesDir, progressName).exists())) {
             val key = PerformanceControlService.RECORDING_SECONDS_EXTRA
-            recordingSeconds = intent.getIntExtra(key, PerformanceControlService.DEFAULT_RECORDING_SECONDS)
-            check(recordingSeconds == PerformanceControlService.DEFAULT_RECORDING_SECONDS ||
-                recordingSeconds == PerformanceControlService.SUSTAINED_RECORDING_SECONDS)
-            val start = Intent(this, PerformanceControlService::class.java)
-                .setAction(PerformanceControlService.START)
-                .putExtra(key, recordingSeconds)
+            if (!idleOnly) {
+                recordingSeconds = intent.getIntExtra(key, PerformanceControlService.DEFAULT_RECORDING_SECONDS)
+                check(recordingSeconds == PerformanceControlService.DEFAULT_RECORDING_SECONDS ||
+                    recordingSeconds == PerformanceControlService.SUSTAINED_RECORDING_SECONDS)
+            }
+            val start = Intent(this, PerformanceControlService::class.java).setAction(action)
+            if (!idleOnly) start.putExtra(key, recordingSeconds)
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(start) else startService(start)
-            status.text = "Preparing isolated QA recorder. Keep USB connected until Codex confirms readiness."
+            status.text = if (idleOnly) "Preparing idle diagnostic. Keep USB connected until Codex confirms readiness."
+                else "Preparing isolated QA recorder. Keep USB connected until Codex confirms readiness."
         } else if (intent.action == PerformanceControlService.CANCEL) {
             startService(Intent(this, PerformanceControlService::class.java).setAction(PerformanceControlService.CANCEL))
         }
@@ -64,10 +72,13 @@ class PerformanceControlActivity : Activity() {
     }
 
     private fun renderStatus() {
-        val stage = runCatching { JSONObject(File(noBackupFilesDir,
-            "performance-progress-v1.json").readText()).getString("stage") }.getOrDefault("preparing")
+        val stage = runCatching { JSONObject(File(noBackupFilesDir, progressName).readText())
+            .getString("stage") }.getOrDefault("preparing")
         val message = when (stage) {
-            "ready_to_unplug_and_lock" -> "Ready. When Codex confirms: unplug USB, press Power once to lock, then leave the phone unused for about ${recordingSeconds / 60 + 5} minutes. A QA notification remains."
+            "ready_to_unplug_and_lock" -> {
+                val minutes = if (idleOnly) 4 else recordingSeconds / 60 + 5
+                "Ready. When Codex confirms: unplug USB, press Power once to lock, then leave the phone unused for about $minutes minutes. A QA notification remains."
+            }
             "complete" -> "QA finished. Reconnect USB for result verification."
             "failed" -> "QA stopped without a valid pass. Reconnect USB for inspection."
             else -> "Isolated QA status: $stage. Keep the phone unused while measuring."

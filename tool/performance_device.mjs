@@ -9,6 +9,7 @@ import { summarizeDevicePhase } from './performance_math.mjs';
 const execFile = promisify(callback);
 const qa = 'io.github.atrx07.traelyx.hardening';
 const runner = `${qa}.test/io.github.atrx07.traelyx.recorder.RecorderPerformanceInstrumentation`;
+const measurementPhases = ['replay', 'recorder', 'idle'];
 
 function localArtifact(path) {
   const suffix = relative(resolve('.dart_tool'), resolve(path ?? ''));
@@ -26,7 +27,7 @@ async function main() {
     options[key.slice(2)] = process.argv[index + 1];
   }
   if (!options.adb || !/^[A-Za-z0-9_.:-]+$/.test(options.serial ?? '') ||
-      !['replay', 'recorder', 'collect'].includes(options.phase)) throw new Error('invalid_scope');
+      ![...measurementPhases, 'collect'].includes(options.phase)) throw new Error('invalid_scope');
   if (options['recording-seconds'] !== undefined &&
       (options.phase !== 'recorder' || !['600', '1800'].includes(options['recording-seconds']))) throw new Error('invalid_recording_duration');
   localArtifact(options.checkpoint);
@@ -43,16 +44,26 @@ async function main() {
     baseline = { contract_version: 1, phase: options.phase, fingerprints: await mainPreservationFingerprint(adb) };
     await writeFile(options.checkpoint, JSON.stringify(baseline), { flag: 'wx' });
     process.stdout.write(`Starting isolated profile QA ${options.phase}; main recorder/Guardian/preferences fingerprinted.\n`);
-    if (options.phase === 'recorder') {
-      const duration = options['recording-seconds'] ?? '600';
+    if (options.phase === 'recorder' || options.phase === 'idle') {
+      const idleOnly = options.phase === 'idle';
+      const progress = idleOnly ? 'performance-idle-progress-v1.json' : 'performance-progress-v1.json';
+      if (idleOnly) {
+        let files = '';
+        try { files = await adb(['shell', 'run-as', qa, 'ls', 'no_backup']); }
+        catch (error) { if (!String(error.stderr).includes('No such file or directory')) throw error; }
+        if (/performance-(?:idle-(?:progress|result)|idle_only_baseline-partial)-v1\.json/.test(files)) {
+          throw new Error('idle_evidence_already_present');
+        }
+      }
       await adb(['shell', 'input', 'keyevent', '224']);
       await adb(['shell', 'am', 'start', '-W', '-n',
         `${qa}/io.github.atrx07.traelyx.recorder.PerformanceControlActivity`,
-        '-a', 'io.github.atrx07.traelyx.PERFORMANCE_START', '--ei', 'recording_seconds', duration]);
+        '-a', `io.github.atrx07.traelyx.PERFORMANCE_START${idleOnly ? '_IDLE' : ''}`,
+        ...(idleOnly ? [] : ['--ei', 'recording_seconds', options['recording-seconds'] ?? '600'])]);
       const deadline = Date.now() + 45000;
       while (Date.now() < deadline) {
         let state;
-        try { state = JSON.parse(await adb(['shell', 'run-as', qa, 'cat', 'no_backup/performance-progress-v1.json'])); }
+        try { state = JSON.parse(await adb(['shell', 'run-as', qa, 'cat', `no_backup/${progress}`])); }
         catch { state = {}; }
         if (state.stage === 'ready_to_unplug_and_lock') {
           process.stdout.write('Independent QA controller ready. Wait for Codex instructions, then unplug and manually lock. No instrumentation/ADB connection is required for the measurement.\n');
@@ -70,14 +81,24 @@ async function main() {
       throw new Error('instrumentation_transport_failed');
     }
   }
-  if (baseline.contract_version !== 1 || !['replay', 'recorder'].includes(baseline.phase) ||
+  if (baseline.contract_version !== 1 || !measurementPhases.includes(baseline.phase) ||
       !Array.isArray(baseline.fingerprints)) throw new Error('invalid_checkpoint');
   let reportText;
   try {
     reportText = await adb(['shell', 'run-as', qa, 'cat', `no_backup/performance-${baseline.phase}-result-v1.json`]);
   } catch (error) {
-    if (baseline.phase !== 'recorder' || !String(error.stderr).includes('No such file or directory')) throw error;
-    reportText = await adb(['shell', 'run-as', qa, 'cat', 'no_backup/performance-recorder-checkpoint-v1.json']);
+    if (!String(error.stderr).includes('No such file or directory')) throw error;
+    if (baseline.phase === 'recorder') {
+      reportText = await adb(['shell', 'run-as', qa, 'cat', 'no_backup/performance-recorder-checkpoint-v1.json']);
+    } else if (baseline.phase === 'idle') {
+      const partial = JSON.parse(await adb(['shell', 'run-as', qa, 'cat',
+        'no_backup/performance-idle_only_baseline-partial-v1.json']));
+      if (partial.contract_version !== 1 || !partial.samples?.length) throw new Error('invalid_idle_checkpoint');
+      reportText = JSON.stringify({ contract_version: 1, phase: 'idle', passed: false,
+        failed_stage: 'idle_not_completed', instrumented_idle_partial: partial });
+    } else {
+      throw error;
+    }
   }
   const report = JSON.parse(reportText);
   if (report.contract_version !== 1 || report.phase !== baseline.phase || typeof report.passed !== 'boolean') {
@@ -89,6 +110,9 @@ async function main() {
   report.main_recorder_guardian_preferences_preserved = true;
   if (report.passed && baseline.phase === 'recorder') {
     report.summary = { idle: summarizeDevicePhase(report.instrumented_idle), recorder: summarizeDevicePhase(report.recorder) };
+  }
+  if (report.passed && baseline.phase === 'idle') {
+    report.summary = { idle: summarizeDevicePhase(report.instrumented_idle) };
   }
   if (!options.output) throw new Error('missing_output');
   await writeFile(options.output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
