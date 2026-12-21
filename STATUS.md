@@ -96,8 +96,8 @@ and carried acceptance remain open. A separate idle-only diagnostic had a
 The removal policy and the earlier process terminations remain unexplained.
 A natural-idle trial passed a separate 180-second unplugged, screen-off window
 with 140.368 seconds of CPU suspend. The paired release measurement remains open.
-The QA-only paired controller and clock calibration are built and host-validated
-for the next Tecno run.
+The QA-only paired run is armed on the Tecno with a 940 ms clock calibration
+bracket. Collection is pending the 35-minute unplugged handoff.
 The maintainer selected [Apache-2.0](LICENSE) for Traelyx source. Publication
 remains held pending release checks and separate authorization.
 An invited [diagnostics email pilot](docs/reference/DIAGNOSTICS_EMAIL_PILOT_V1.md)

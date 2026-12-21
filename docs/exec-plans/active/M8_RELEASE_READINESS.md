@@ -222,4 +222,13 @@ The isolated QA APK
 `39ceeb418e8061fb754bf7abd185c887537c0e3ae810809d1c196cd65e2a47dc`
 built with development signing. Profile lint, Android test compilation, 38
 native recorder tests, 26 host tests, and repository validation passed. The
-physical calibration and paired run require the connected Tecno.
+exact APK was installed and verified on the Tecno. The physical clock
+calibration bracket was 940 ms. The paired controller reported
+`ready_to_unplug_and_lock` for the matching run ID, with the isolated recorder
+running. The maintainer was asked to wait 35 minutes from unplugging.
+
+The ignored checkpoints are
+`.dart_tool/m8-release-readiness/paired-recorder-before.json` and
+`.dart_tool/m8-release-readiness/paired-passive-before.json`. Collect the paired
+recorder output before evaluating passive idle after USB reconnect. The run
+result is pending.
