@@ -96,12 +96,12 @@ The [M8.10 readiness ledger](docs/reference/M8_RELEASE_READINESS_V1.md) records
 about 40% of one core across a 30-minute unplugged run, with most cost on the IMU
 and writer threads. Delivered motion was about 201 Hz against a 100 Hz request.
 The two reruns finalized with about 101 Hz motion and zero GNSS fixes. Android
-terminated the isolated QA process during idle on both attempts. Investigate
-the sampling gap in the standalone idle control before repeating the long
-recording. Record a measured
-optimization or efficiency acceptance rationale and resolve the strict protocol
-before lifting the release hold. Preserve recorder-owned CPU wakefulness,
-raw samples and quality flags across any optimization.
+terminated the isolated QA process during idle on both attempts. The standalone
+idle test confirmed forced QA wake-lock removal and 217 seconds of CPU suspend.
+Validate a suspend-aware idle measurement before repeating the long recording.
+Record a measured optimization or efficiency acceptance rationale and resolve
+the strict protocol before lifting the release hold. Preserve recorder-owned
+CPU wakefulness, raw samples and quality flags across any optimization.
 
 ## Deferred M7 acceptance / future ordinary trip
 

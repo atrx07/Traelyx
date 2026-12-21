@@ -151,8 +151,11 @@ compiled and passed profile lint, 38 native recorder tests, 13 host operator
 tests, and repository validation. The exact APK was verified on the Tecno.
 The standalone controller reached `ready_to_unplug_and_lock` with no active
 QA recorder. The two saved probes showed the screen off and battery
-discharging. The last probe was at 10.131 seconds. The controller wrote a
-failure report 228 seconds after the last partial file update. Android had no
-new process termination record. The long gap is consistent with suspended or
-restricted execution. The reason for the gap is unverified, and the standalone
-run could not establish an idle baseline. The ordinary app fingerprints matched.
+discharging. PowerManager forced the observer's partial wake lock off twice.
+After the second removal, battery history recorded 217.046 seconds of CPU
+suspend. The QA controller wrote a failure report after the phone woke and
+received USB power. PowerManager gave no reason for the removals and Android
+recorded no new process termination. The standalone run confirmed a gap in
+the idle observer, and ordinary app fingerprints matched. Validate an idle
+method that accounts for suspend before repeating the long recording. See the
+[sanitized power correlation](../../reference/M8_RELEASE_READINESS_V1.md).

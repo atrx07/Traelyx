@@ -141,8 +141,20 @@ and scoped cleanup passed, and the ordinary app fingerprints still matched.
 
 The standalone idle diagnostic used the same QA observer without a recorder
 workload. The two saved probes were screen-off and discharging. The last probe
-was at 10.131 seconds, and the controller wrote an incomplete result 228
-seconds after its last partial write. No new process termination was recorded.
-The gap is consistent with suspended or restricted execution, with the cause
-unverified. Ordinary app fingerprints matched. The paired battery and idle
-acceptance remains open.
+was at 10.131 seconds. PowerManager logged two forced removals of the QA
+observer's partial wake lock. The second was 33 ms before the last partial
+write. Battery history shows the CPU stopping 199 ms after that lock release
+and resuming 217.046 seconds later. The wake-lock release and reacquisition
+intervals matched across the power and battery histories. USB power appeared
+3.668 seconds after CPU resume. The controller wrote its incomplete report
+227.224 seconds after the last partial write.
+
+The forced wake-lock removal and subsequent CPU suspend explain the sampling
+gap. The observer waits using an uptime-based clock, so those waits pause in
+deep sleep. PowerManager did not report the reason for forcing the removals,
+and the retained DeviceIdleController history showed no mode transition in the
+run window. No new QA process termination was recorded. The preceding paired
+runs' SIGKILLs remain unexplained. Ordinary app fingerprints matched. The
+standalone observation leaves paired battery and idle acceptance open.
+[Android clock semantics](https://developer.android.com/reference/android/os/SystemClock),
+[AOSP battery-history CPU tracking](https://android.googlesource.com/platform/frameworks/base/%2B/d0db6f0/core/java/com/android/internal/os/BatteryStatsImpl.java).

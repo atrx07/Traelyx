@@ -139,15 +139,24 @@
     "only_journal_owned_qa_fixture_cleaned": true
   },
   "standalone_idle_diagnostic": {
-    "status": "incomplete_sampling_gap",
+    "status": "incomplete_forced_qa_wake_lock_removal_and_cpu_suspend",
     "qa_apk_sha256": "091b0a9e5153ec58579452d1473608d137b4ffd55699eb02da9b82a7c121be02",
     "requested_idle_seconds": 180,
     "last_probe_seconds": 10.131,
     "last_partial_elapsed_seconds": 10.158,
     "last_partial_uptime_seconds": 10.158,
     "unplugged_discharging_screen_off_probes": 2,
-    "final_report_seconds_after_partial_file_update": 228,
+    "final_report_seconds_after_partial_file_update": 227.224,
     "new_process_termination_record": false,
+    "power_history_correlation": {
+      "qa_wake_lock_force_removals_observed": 2,
+      "last_forced_removal_before_partial_write_seconds": 0.033,
+      "cpu_suspend_after_qa_lock_release_seconds": 0.199,
+      "cpu_suspend_duration_seconds": 217.046,
+      "usb_power_after_cpu_resume_seconds": 3.668,
+      "device_idle_transition_in_window_observed": false,
+      "force_removal_policy_reason": "unreported"
+    },
     "ordinary_recorder_guardian_preferences_match": true
   },
   "release_disposition": "Three attempts supply sustained recording evidence. Strict continuously screen-off and complete unplugged idle checks remain open. The CPU observations used different delivered motion rates and GNSS conditions. No recorder optimization or efficiency acceptance asserted."

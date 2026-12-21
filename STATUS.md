@@ -91,8 +91,9 @@ core. Two later runs finalized 1,834 and 1,843 intact chunks before Android
 terminated the isolated QA process during idle. Motion rates and GNSS
 availability differed from the first run. The third run recovered the finalized
 recording checkpoint and counted four screen-on probes. The strict protocol
-and carried acceptance remain open. A separate idle-only diagnostic wrote two
-screen-off probes and then had a 228-second gap before its incomplete report.
+and carried acceptance remain open. A separate idle-only diagnostic had a
+217-second CPU suspend after PowerManager forcibly removed the QA wake lock.
+The removal policy and the earlier process terminations remain unexplained.
 The maintainer selected [Apache-2.0](LICENSE) for Traelyx source. Publication
 remains held pending release checks and separate authorization.
 An invited [diagnostics email pilot](docs/reference/DIAGNOSTICS_EMAIL_PILOT_V1.md)
