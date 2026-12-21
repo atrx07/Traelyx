@@ -87,10 +87,11 @@ vulnerability reporting is enabled and verified, with instructions in
 in-place upgrade under emulator translation, preserving the first trip archive
 byte for byte. Native ARM execution remains untested. A 30-minute unplugged
 Tecno recording completed with 3,325 verified chunks and about 40% of one CPU
-core. The rerun finalized 1,834 intact chunks before Android terminated the
-isolated QA process during idle. Motion
-rates and GNSS availability differed. The strict protocol and carried acceptance
-remain open.
+core. Two later runs finalized 1,834 and 1,843 intact chunks before Android
+terminated the isolated QA process during idle. Motion rates and GNSS
+availability differed from the first run. The third run recovered the finalized
+recording checkpoint and counted four screen-on probes. The strict protocol
+and carried acceptance remain open.
 The maintainer selected [Apache-2.0](LICENSE) for Traelyx source. Publication
 remains held pending release checks and separate authorization.
 An invited [diagnostics email pilot](docs/reference/DIAGNOSTICS_EMAIL_PILOT_V1.md)

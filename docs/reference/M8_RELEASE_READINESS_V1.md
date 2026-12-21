@@ -122,3 +122,19 @@ succeeds, before entering idle. A retained journal prevents activity recreation
 from starting another test over owned evidence. The collector can recover the
 checkpoint as an incomplete result. A strict screen-off and complete idle pass
 remain open, along with recorder efficiency acceptance.
+
+On the third attempt, the repaired controller preserved its checkpoint after
+1,807.550 seconds of unplugged recording. Four of 180 probes found the screen
+on. The controller records the count, so individual screen-on times and their
+cause are unavailable. Android reported SIGKILL during the separate idle
+phase, with no identified cause and a last idle probe at 40.197 seconds.
+
+The host and native decoders agreed on 1,843 intact chunks and successful
+recorder finalization. The largest motion gap was 229.497 ms across the full
+fixture. The run had zero GNSS fixes and unreliable accelerometer accuracy.
+Delivered motion was about 101 Hz per channel. Process CPU averaged 8.461% of
+one core, including 0.247 percentage points on the monitor thread. Battery
+level moved from 33% to 31%, with reported battery temperature of 34–35 °C
+and Android thermal status 0 at every recorder probe. The incomplete idle
+control leaves attributable battery drain unresolved. The private QA backup
+and scoped cleanup passed, and the ordinary app fingerprints still matched.

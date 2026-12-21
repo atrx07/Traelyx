@@ -118,8 +118,10 @@ validation passed. A device smoke test used an empty temporary QA journal
 sentinel and confirmed a start request left the existing report byte-identical
 and started no recorder. The collector also recovered an isolated synthetic
 checkpoint as incomplete and reverified ordinary app fingerprints. The
-temporary sentinel and checkpoint were removed. A fresh run reached
-`ready_to_unplug_and_lock` on this QA build. Collect after the maintainer
-reconnects using the ignored
-`.dart_tool/m8-release-readiness/recorder-before-checkpoint-run.json` checkpoint.
-The full 35-minute run remains unverified.
+temporary sentinel and checkpoint were removed. The third run recovered a full
+1,807.550-second recording from the durable checkpoint. The four screen-on
+probes and idle-phase SIGKILL preclude strict acceptance. The last idle probe
+was at 40.197 seconds. Both decoders agreed on 1,843 intact chunks, zero GNSS
+fixes and successful finalization. The scoped backup and cleanup completed,
+and ordinary app fingerprints matched. Investigate the separate idle control
+before repeating another full recording run.

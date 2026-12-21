@@ -88,5 +88,55 @@
     "owned_qa_fixture_privately_backed_up_and_verified": true,
     "only_journal_owned_qa_fixture_cleaned": true
   },
-  "release_disposition": "Both attempts supply sustained recording evidence. Strict continuously screen-off and complete unplugged idle checks remain open. The CPU observations used different delivered motion rates and GNSS conditions. No recorder optimization or efficiency acceptance asserted."
+  "third_attempt": {
+    "status": "recording_checkpoint_recovered_idle_process_terminated",
+    "qa_source_commit": "b30c5b7c45a008e918d7838b28443964d0e05b74",
+    "qa_apk_sha256": "d01a18106b727155b3b8d1b1a0b3855e408ce75b14e4be6fb1c4d4dfa3e03a9b",
+    "recording": {
+      "duration_seconds": 1807.550,
+      "uptime_seconds": 1807.549,
+      "battery_discharging_at_all_probes": true,
+      "monitor_samples": 180,
+      "screen_on_monitor_samples": 4,
+      "screen_probe_offsets_available": false,
+      "process_cpu_percent_one_core": 8.461,
+      "monitor_thread_cpu_percent_one_core": 0.247,
+      "approx_accelerometer_hz_from_committed_counter": 100.605,
+      "approx_gyroscope_hz_from_committed_counter": 101.197,
+      "committed_chunks_added": 1800,
+      "committed_bytes_added": 5666608,
+      "committed_gnss_samples_added": 0,
+      "battery_level_start_percent": 33,
+      "battery_level_end_percent": 31,
+      "reported_charge_counter_drop_microah": 100000,
+      "battery_temperature_c_range": [34.0, 35.0],
+      "android_thermal_statuses_observed": [0]
+    },
+    "idle_control": {
+      "requested_seconds": 180,
+      "last_idle_probe_seconds": 40.197,
+      "unplugged_discharging_probes": 5,
+      "completed": false,
+      "android_exit": "SIGKILL; cause unknown"
+    },
+    "full_qa_trip_including_warmup": {
+      "duration_to_last_sample_seconds": 1850.201,
+      "verified_chunks": 1843,
+      "corrupt_chunks": 0,
+      "orphaned_writes": 0,
+      "ordering_violations": 0,
+      "recorder_error": null,
+      "gnss_samples": 0,
+      "accelerometer_samples": 186177,
+      "gyroscope_samples": 187247,
+      "max_accelerometer_coverage_gap_ms": 139.901,
+      "max_gyroscope_coverage_gap_ms": 229.497,
+      "unreliable_accelerometer_samples": 186177,
+      "independent_host_and_native_inspection_agree": true
+    },
+    "ordinary_recorder_guardian_preferences_match_after_collection_and_cleanup": true,
+    "owned_qa_fixture_privately_backed_up_and_verified": true,
+    "only_journal_owned_qa_fixture_cleaned": true
+  },
+  "release_disposition": "Three attempts supply sustained recording evidence. Strict continuously screen-off and complete unplugged idle checks remain open. The CPU observations used different delivered motion rates and GNSS conditions. No recorder optimization or efficiency acceptance asserted."
 }
