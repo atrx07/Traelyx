@@ -4,6 +4,12 @@
 
 ## Current gate
 
+The maintainer prioritized M7.4 and M7.5 before further release work on
+2026-12-21. Resume M7.4 with evidence collection and qualification. A new
+candidate requires compatible sensor data, independent labels and locked
+driver-held-out evaluation groups. M7.5 depends on M7.4 acceptance. The staged
+M8.10 candidate remains under the distribution hold.
+
 The maintainer authorized M7 wrap-up followed by M8 hardening on 2026-11-17,
 superseding the earlier acceptance-before-M8 sequencing preference. The bounded
 wrap-up is complete: `docs/exec-plans/active/M7_WRAPUP_HANDOFF.md`. M8 is the
@@ -112,7 +118,7 @@ defers optimization for a limited preview. Compare matched motion rates and
 GNSS conditions in follow-up profiling. Preserve recorder-owned CPU wakefulness,
 raw samples and quality flags across any optimization.
 
-## Deferred M7 acceptance / future ordinary trip
+## M7 acceptance / future ordinary trip
 
 Follow `docs/reference/M7_FUTURE_ROUTINE_TRIP_V1.md` when the maintainer is ready.
 One phone is sufficient; both mounted phones can supply per-device diagnostics.

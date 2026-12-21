@@ -4,9 +4,11 @@ Traelyx is an open-source, local-first driving telemetry and driver intelligence
 
 ## Current state
 
-M8 hardening is active after the maintainer-authorized M7 engineering wrap-up
-on 2026-11-17. M7.4/M7.5 and M6.8 acceptance remain open/deferred, production sensor
-inference stays disabled, and **main distribution is held**. M8.1's bounded
+M8 hardening followed the M7 engineering wrap-up. The maintainer prioritized
+M7.4/M7.5 acceptance before further release work on 2026-12-21. M7.4 is blocked
+on qualifying evaluation evidence, and M7.5 depends on an accepted M7.4 model.
+M6.8 acceptance remains deferred, production sensor inference stays disabled,
+and **main distribution is held**. M8.1's bounded
 Pixel/Tecno matrices, process recovery and local validation pass, along with all
 four [source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/44168836701)
 for `63d4826`. M8.1 and M8.2's qualified recorder/replay/DB/APK baseline are complete.
@@ -194,7 +196,7 @@ Roadmap status is a human-readable mirror of the authoritative [roadmap](docs/ex
 | M4 | Deterministic Intelligence v1 | Events, integrity, scoring, Drive DNA, lifecycle, and explanation data | ✅ Complete | Done | 2026-08-23 |
 | M5 | Experience & Replay | Ready/Drive, history/results, Drive DNA, offline route replay, commentary, accessibility, and local data controls | ✅ Complete | Done | 2026-09-23 |
 | M6 | Connected / Social Layer | M6.1–M6.7 complete; M6.8 acceptance carried forward, vehicle checks deferred | 🟡 In progress | Deferred acceptance | 2026-11-11 (partial) |
-| M7 | ML & Advanced Commentary | Engineering wrapped; M7.4/M7.5 acceptance deferred; unaccepted inference disabled | ⏸ Deferred | Data/resource dependent | 2026-11-17 (partial) |
+| M7 | ML & Advanced Commentary | M7.4 requires qualifying evaluation evidence; M7.5 depends on model acceptance | ⛔ Blocked | Data/resource dependent | 2026-11-17 (partial) |
 | M8 | Hardening & Public Release | Hardening activated; main distribution held | 🔵 Active | ~1–1.5 weeks plus carried acceptance | 2026-11-17 (activation only) |
 | M8.1 |  | Bounded Pixel/Tecno matrix complete; physical/OEM limits retained | ✅ Complete | Done | 2026-11-18 |
 | M8.2 |  | Qualified recorder/replay/DB/APK baseline; CPU-lease repair, limits retained | ✅ Complete | Done | 2026-11-18 |

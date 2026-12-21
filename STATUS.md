@@ -4,9 +4,14 @@
 
 ## Current phase
 
-**M8 active — hardening authorized; M7 acceptance deferred and distribution held**
+**M8 release readiness active — M7 acceptance prioritized and distribution held**
 
-Current maintainer decision (2026-11-17): wrap feasible M7 engineering, define a
+The maintainer prioritized resolving M7.4 and M7.5 before further release work
+on 2026-12-21. M7.4 is blocked on qualifying independent evaluation evidence.
+M7.5 remains dependent on an accepted model. See the
+[M7 acceptance plan](docs/exec-plans/active/M7_EVENTNET_ACCEPTANCE_FOLLOWUP.md).
+
+Prior maintainer decision (2026-11-17): wrap feasible M7 engineering, define a
 future ordinary Tecno/Redmi diagnostic trip, then proceed to M8 hardening and stop
 before main distribution. This supersedes the earlier acceptance-before-M8 order.
 M7 is not formally complete: M7.4/M7.5 and M6.8 acceptance carry forward;

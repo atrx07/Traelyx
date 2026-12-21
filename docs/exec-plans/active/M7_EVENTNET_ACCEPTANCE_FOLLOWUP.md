@@ -1,14 +1,32 @@
 # Execution Plan — M7.4/M7.5 model acceptance follow-up
 
-**Status:** Active acceptance record; new collection deferred
+**Status:** M7.4 prioritized; candidate work blocked on qualifying evidence
 **Owner:** agent/maintainer
 **Milestone:** M7
 **Started:** 2026-11-16
-**Last updated:** 2026-11-17
+**Last updated:** 2026-12-21
 
 ## Goal / authorization
 
-**Current sequencing (2026-11-17):** the maintainer now authorizes wrapping
+**Current sequencing (2026-12-21):** the maintainer prioritized M7.4 and M7.5
+before further release work. Start with M7.4. The designated local intake has
+no new `.tripdebug` exports, and the registered sources provide no eligible
+independent native-feature evaluation set. The maintainer confirmed that no
+permitted replacement corpus or private collection pilot is available yet. The
+[ordinary-trip procedure](../../reference/M7_FUTURE_ROUTINE_TRIP_V1.md) can check
+recorder and sensor feasibility. Use the
+[collection protocol](../../reference/EVENTNET_EVIDENCE_COLLECTION_V1.md) to
+establish consent, independent reference and review, and driver-group custody
+before collecting model acceptance evidence. Resume candidate work once the
+corpus is admissible. M7.5 requires an accepted M7.4 candidate and approved
+feature and label mapping. Inference stays disabled and distribution stays held.
+
+The local registry validated all three entries. All 43 targeted host tests
+passed for the registry, private-export intake and mobile export harness.
+These checks used existing test fixtures and did not re-evaluate the rejected
+candidate or add physical-device evidence.
+
+**Prior sequencing (2026-11-17):** the maintainer authorized wrapping
 feasible M7 work and moving to M8 hardening, with main distribution explicitly
 held. This supersedes the earlier acceptance-before-M8 preference below. Keep
 M7.4/M7.5 open and production inference disabled. See `M7_WRAPUP_HANDOFF.md`,

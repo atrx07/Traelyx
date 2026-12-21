@@ -12,6 +12,11 @@ Feature-rich agent-assisted MVP:
 
 Milestones may overlap, especially data collection/ML. Estimates are not promises.
 
+**2026-12-21 acceptance priority:** Resolve M7.4 and M7.5 before further release
+work. M7.4 needs qualifying independent evaluation evidence, and M7.5 depends
+on M7.4 model acceptance. See the [acceptance plan](active/M7_EVENTNET_ACCEPTANCE_FOLLOWUP.md).
+The M8.10 distribution hold remains in effect.
+
 **2026-11-11 sequencing exception:** The maintainer authorized M7.1 while M6.8
 acceptance remains incomplete. Physical active-driver/recovery/performance and
 mounted/vehicle/OEM gates carry forward; vehicle work remains deferred. M7 is
