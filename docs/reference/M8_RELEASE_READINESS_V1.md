@@ -4,13 +4,17 @@
 
 ## Candidate
 
-The signed candidate is version `0.1.0+2` from
-`426cc3c3939325b048c531388bf1683b685d6ec4`. The proposed tag `v0.1.0`
-matches the packaged version name and was absent from the remote when checked.
-GitHub lists no prior release. The signed predecessor in the upgrade test was
-the internal M8.7 build, version `0.1.0+1`. All four
-[candidate source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/50512854737)
-passed. The [later documentation-only run](https://github.com/atrx07/Traelyx/actions/runs/50641617711)
+The staged signed candidate is version `0.1.0+2` from
+`9c07cbb10b7dd15eb130b9e6d43fc6094a3e35fe`. This source includes the
+project license. A clean local rebuild and signing with the pinned key produced
+APKs byte-identical to the original M8.9 candidate built at
+`426cc3c3939325b048c531388bf1683b685d6ec4`. The new signing receipt binds the
+same APK hashes to the licensed source. The proposed tag `v0.1.0` matches the
+packaged version name and was absent from the remote when checked. GitHub
+lists no prior release. The signed predecessor in the upgrade test was the
+internal M8.7 build, version `0.1.0+1`. All four
+[original candidate source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/50512854737)
+passed. The [earlier documentation-only run](https://github.com/atrx07/Traelyx/actions/runs/50641617711)
 encountered HTTP 403 fetching the checksum-pinned SQLite asset before validation.
 The failed job passed on attempt 2 with the pin intact. The [QA instrumentation CI](https://github.com/atrx07/Traelyx/actions/runs/50642631142)
 and [security policy CI](https://github.com/atrx07/Traelyx/actions/runs/50643189264) also passed.
@@ -20,8 +24,11 @@ alignment and ZIP checks. Their packaged manifest and backup/transfer audits
 passed against the approved release policy. The artifact scan found no unknown
 matches for the common credential patterns checked. The existing Android
 Firebase public client value was recognized from local configuration, with no
-values printed. The local reports and release notes draft are under ignored
-`.dart_tool/m8-release-readiness/`.
+values printed. The rechecked, local publication materials are under ignored
+`build/release/m8.10-9c07cbb/publication-materials/`. They contain the signed
+APKs, checksums, the project license, third-party notices, and draft release
+notes. The local source archive preview contains the license and matches the
+version in the proposed tag source.
 
 | ABI | Version code | APK bytes | Delta from M8.7 | Bundled model bytes |
 |---|---:|---:|---:|---:|
@@ -33,19 +40,19 @@ values printed. The local reports and release notes draft are under ignored
 
 | Gate | Disposition |
 |---|---|
-| Source, formatting, analysis, tests, fixtures and repository contracts | Passed on the exact signed candidate source. Planned tag target matches the build provenance. |
+| Source, formatting, analysis, tests, fixtures and repository contracts | All four [licensed candidate source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/50843315980) passed. All 28 host recorder tests and 54 local signing, privacy, inventory, and pilot tests passed. |
 | Release build and signature | Passed for three local APKs. |
-| Install, upgrade and locked-screen smoke | Passed for API 37 x86-64 with 16 KiB pages in M8.8 and M8.9. Signed ARM64 offline install and upgrade passed with emulator translation. ARMv7 has package evidence only. |
+| Install, upgrade and locked-screen smoke | Passed for API 37 x86-64 with 16 KiB pages in M8.8 and M8.9. The exact signed ARM64 candidate passed a fresh offline install, screen-off recording, and cold-relaunch History on a 16 KiB emulator under translation. Its signed upgrade also passed under translation. ARMv7 has package evidence only. |
 | Database migration and history | M8.4 host migration/retry rehearsal passed. M8.9 preserved the 80-chunk archive byte for byte and saved a new trip on the current schema. |
 | Backup, transfer and permissions | Packaged audit passed for all three candidate APK hashes. OEM execution remains outside the audit. |
 | Cloud authorization and payload | No Supabase source changed since the M8.3 audit. M8.5 changed provider failure text and settings feedback. No request contract or live provider acceptance change. |
 | Artifact credentials | Common secret-pattern and forbidden filename scan passed on the actual signed candidates. |
 | Private reporting | GitHub private vulnerability reporting is enabled and verified through the repository API. The [security policy](../../SECURITY.md) links to the private form. |
 | Voluntary diagnostics pilot | The [email intake checker](DIAGNOSTICS_EMAIL_PILOT_V1.md) accepted a synthetic redacted summary from the signed candidate. The maintainer confirmed receipt of the test email and JSON attachment. The tester invitation is ready locally. |
-| Open-source licensing | The maintainer selected [Apache-2.0](../../LICENSE) for Traelyx source. A copy of the project license and the notice payloads found in all three signed APKs are staged locally. The signed candidate predates the license commit. Verify the final source package and remaining third-party obligations before release. |
+| Open-source licensing | The source archive preview includes the maintainer-selected [Apache-2.0 license](../../LICENSE). The staged binary distribution includes the project license, both complete notice payloads from all three APKs, and the bundled Material Icons attribution. |
 | APK and model size | All APK byte sizes match M8.7. No bundled model artifacts. Arm64 is under the provisional size budget. |
-| Critical regression and recorder cost | Candidate source suites and signed emulator smoke passed. The full paired Tecno recorder and passive idle protocol passed. Recorder efficiency disposition remains open. |
-| Checksums, notes and known limits | Checksums reverified. Local release notes drafted with device limits and version-1 scoring. Publication stays separate. |
+| Critical regression and recorder cost | The full paired Tecno recorder and passive idle protocol passed. The bounded v0.1 efficiency decision is recorded below. |
+| Checksums, notes and known limits | The staged APKs match the pinned signatures, original installed hashes and SHA-256 list. The local notes cover known compatibility, physical, privacy and model limits. |
 
 The physical and scientific acceptance gates in the [M7 handoff](M7_HANDOFF_V1.md)
 remain open. Unaccepted inference stays disabled. Before publishing, explicitly
@@ -74,6 +81,13 @@ This checks installation, app execution and local data continuity under
 translation. Native ARM execution, ARMv7 execution, physical sensors, battery
 and OEM background behavior still require separate evidence. The synthetic
 archives are local and excluded from Git.
+
+The staged ARM64 candidate (2002) also passed a fresh install on a separate
+16 KiB API 37 emulator using `libndk_translation.so`. The installed APK matched
+its signed SHA-256. The accountless app recorded across seven screen-off probes
+while offline, finalized and exported a 42-chunk synthetic trip, and showed the
+saved drive in History after a cold relaunch. The disposable emulator was shut
+down after verification.
 
 ## Sustained recorder observation
 
@@ -225,9 +239,42 @@ idle endpoints. Battery temperature was 32–34 °C and the reported Android
 thermal status stayed at 0 in the recording probes. Recorder-process CPU
 averaged 11.548% of one core, including 0.270 percentage points on the QA
 monitor thread. The earlier roughly 40% observations had different delivered
-motion rates and GNSS activity. Recorder efficiency acceptance remains open.
+motion rates and GNSS activity.
 
 The verified fixture was archived locally. Only the journal-owned QA trip was
 removed and ordinary app fingerprints matched after cleanup. This evidence
 covers the isolated QA recorder on one phone. It leaves native signed ARM,
 other OEM and vehicle acceptance open.
+
+## Recorder release decision
+
+Defer recorder optimization for the proposed limited v0.1 preview. The sustained
+test verified evidence continuity, successful finalization and return to CPU
+suspend. The 32–34 °C battery temperatures and thermal status 0 belong to the
+tested stationary workload. At roughly 100 Hz per motion channel and zero GNSS
+fixes, CPU averaged 11.548% of one core. Earlier roughly 198–201 Hz runs averaged
+about 40% and involved different GNSS conditions. The workload difference and
+coarse battery readings prevent a general battery or efficiency conclusion.
+
+The release checklist requires a measured rationale, and the performance budget
+has no final numeric recorder limit. The evidence supports leaving the recorder
+as built for a limited local-first preview. Preserve the higher-load profiles
+for a matched motion-rate and GNSS comparison before changing sampling,
+batching, compression, or wakefulness. Publish the tested limits in the notes.
+Native signed ARM execution, broad OEM or vehicle reliability, and sustained
+field efficiency still need evidence for a broader claim.
+
+## Proposed preview scope
+
+The candidate supports testing local recording, saved history, replay and
+deterministic scoring. Signed ARM64 install and upgrade evidence comes from
+translated emulator execution. Native ARM64 and ARMv7 execution remain
+unverified. The existing Tecno development app and the candidate share an
+application ID and use different signing certificates. A native signed test
+on that phone requires a data preservation and rollback procedure before
+temporarily replacing the development installation. Hosted account and provider
+flows have limited release runtime evidence.
+Guardian registration and sending are debug-gated. Unaccepted inference and
+the local neural narrator remain unavailable.
+The carried M6.8/M7 technical gates stay open. A limited-preview decision and
+separate approval to publish are maintainer decisions.

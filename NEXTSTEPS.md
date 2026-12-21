@@ -31,9 +31,12 @@ jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
 1. Finish the authorized readiness checks in
    `docs/exec-plans/active/M8_RELEASE_READINESS.md`. Candidate signatures,
    privacy audits, checksums and APK inventory are verified. The 30-minute
-   paired recorder and passive idle check passed. Resolve measured recorder
-   efficiency and carried acceptance gates. Keep publication
-   held pending separate authorization. M8.9 is complete in
+   paired recorder and passive idle check passed. Optimization is deferred for
+   a limited local-first preview. The licensed signed APKs and release materials
+   are staged locally. Verify the native signed ARM candidate only after a
+   data preservation and rollback procedure for the existing phone. Resolve the
+   carried field acceptance gates. Keep publication held pending separate
+   authorization. M8.9 is complete in
    `docs/exec-plans/active/M8_SIGNED_UPGRADE.md`. Signed x86_64 version 4002
    installed over 4001 and preserved the original trip, raw archive and settings.
    A new recording saved. All four source CI jobs 50512854737 (`426cc3c`) passed.
@@ -84,8 +87,9 @@ jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
 3. GitHub private vulnerability reporting is enabled and verified.
    `SECURITY.md` directs researchers to the private report form. The actual
    candidate APKs passed the packaged backup and transfer checks.
-4. Verify that the final source and distribution materials include the
-   maintainer-selected Apache-2.0 license and applicable third-party notices.
+4. The proposed tag targets licensed source `9c07cbb`, and the staged binary
+   materials include Apache-2.0 and third-party notices. Use only the verified
+   release set from `build/release/m8.10-9c07cbb/publication-materials/`.
 5. Use the local invitation to onboard selected testers to the
    [private diagnostics email pilot](docs/reference/DIAGNOSTICS_EMAIL_PILOT_V1.md).
    The signed candidate's redacted export and synthetic email delivery passed.
@@ -103,10 +107,10 @@ seconds suspended. The paired Tecno recorder passed the strict screen-off
 window. The revised 35-minute paired run passed recording and passive idle,
 with a 26 ms handoff and 178.215 seconds suspended during the three-minute
 idle window. It averaged 11.548% of one core at about 101 Hz per motion stream
-with zero GNSS fixes. Record a measured optimization or efficiency acceptance
-rationale before lifting the release hold. Differences in motion delivery and
-GNSS activity limit comparisons across runs. Preserve recorder-owned CPU
-wakefulness, raw samples and quality flags across any optimization.
+with zero GNSS fixes. The [recorder decision](docs/reference/M8_RELEASE_READINESS_V1.md#recorder-release-decision)
+defers optimization for a limited preview. Compare matched motion rates and
+GNSS conditions in follow-up profiling. Preserve recorder-owned CPU wakefulness,
+raw samples and quality flags across any optimization.
 
 ## Deferred M7 acceptance / future ordinary trip
 

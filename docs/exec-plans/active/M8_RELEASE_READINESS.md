@@ -23,8 +23,9 @@ recording policy, delivered samples and all quality flags.
 - [x] Run an offline install and upgrade smoke test with the signed ARM64 APKs under emulator translation.
 - [x] Quantify monitor overhead, recorder CPU and delivered sensor rates.
 - [x] Measure a longer unplugged screen-off recording and assess battery, thermal and continuity evidence.
+- [x] Record the measured recorder optimization decision for a limited v0.1 preview.
 - [x] Verify the private diagnostics email pilot before first publication.
-- [ ] Prepare local release materials and resolve or identify open acceptance gates.
+- [x] Prepare local release materials and identify open acceptance gates.
 - [ ] Report actual readiness and stop at the publication hold.
 
 M8.8 and M8.9 prove the tested x86-64 emulator paths. The translated ARM64
@@ -34,13 +35,22 @@ acceptance, signed-in provider operation and deferred model/Guardian gates
 require separate evidence or an explicit release-scope disposition. Keep these
 distinctions in the release readiness report.
 
-The maintainer selected [Apache-2.0](../../../LICENSE) for Traelyx source. The
-current signed candidate predates that decision. Verify the license and
-applicable third-party notices in the final source and distribution materials
-as required by the [open-source policy](../../governance/OPEN_SOURCE_POLICY.md).
-The ignored `.dart_tool/m8-release-readiness/release-license-materials/`
-contains the canonical project license and the identical notice payloads found
-in all three signed APKs.
+The maintainer selected [Apache-2.0](../../../LICENSE) for Traelyx source. A
+clean rebuild and re-sign from `9c07cbb` produced the same APK bytes as the M8.9
+candidate. The tagged source preview includes the project license. The local
+`build/release/m8.10-9c07cbb/publication-materials/` directory contains the
+verified APKs, checksums, project license, packaged notices and Material Icons
+attribution, and a draft for a limited local-first preview. This fulfills the
+local materials check under the [open-source policy](../../governance/OPEN_SOURCE_POLICY.md).
+All four [licensed-source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/50843315980)
+passed, along with 28 local recorder operator tests and 54 local release
+signing, inventory, privacy, and pilot tests.
+
+The exact staged ARM64 candidate passed a fresh install, accountless launch,
+screen-off recording, export, and cold History relaunch on a disposable offline
+16 KiB emulator under translation. The exported synthetic trip had 42 valid
+chunks. Native signed ARM remains open while the existing Tecno development
+app holds ordinary user data under a different signing certificate.
 
 ## Pre-publication diagnostics pilot
 
@@ -300,7 +310,9 @@ sampled thermal statuses were 0. The recorder process averaged 11.548% of one
 CPU core, including 0.270 percentage points on the QA monitor thread. The
 charge-counter drop was 50,000 µAh, with resolution and calibration unverified.
 The previous higher CPU measurements used different delivered motion rates
-and GNSS conditions. An efficiency disposition still needs to be recorded.
+and GNSS conditions. The [recorder release decision](../../reference/M8_RELEASE_READINESS_V1.md#recorder-release-decision)
+defers optimization for a limited local-first preview and retains the
+higher-load profiles for a matched follow-up.
 
 The verified QA fixture was archived locally and scoped cleanup removed only
 that journal-owned trip. Ordinary app fingerprints matched after cleanup.

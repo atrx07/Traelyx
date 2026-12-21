@@ -284,5 +284,5 @@
     "owned_qa_fixture_privately_backed_up_and_verified": true,
     "only_journal_owned_qa_fixture_cleaned": true
   },
-  "release_disposition": "The sustained paired Tecno recorder and passive idle protocol passed. CPU observations used different delivered motion rates and GNSS conditions. Recorder optimization or efficiency disposition and carried release acceptance remain open."
+  "release_disposition": "The sustained paired Tecno recorder and passive idle protocol passed. Recorder optimization is deferred for a limited local-first preview. CPU comparisons remain workload-dependent and carried field acceptance stays open."
 }

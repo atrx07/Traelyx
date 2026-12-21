@@ -101,10 +101,13 @@ handoff until after reconnect. The revised protocol passed the full 35-minute
 Tecno run. All 180 recording probes were screen-off across 1,807.727 seconds,
 and the idle handoff followed finalization by 26 ms. Android reported 178.215
 seconds suspended in the 180-second passive window. The reconnect inspector
-and host decoder verified 1,835 intact chunks. Recorder efficiency disposition
-and carried release acceptance remain open.
-The maintainer selected [Apache-2.0](LICENSE) for Traelyx source. Publication
-remains held pending release checks and separate authorization.
+and host decoder verified 1,835 intact chunks. The recorder decision is to defer
+optimization for a limited local-first preview, with field efficiency and the
+earlier higher CPU observations documented. The three APKs were rebuilt and
+signed from license-bearing source `9c07cbb` and were byte-identical to the
+tested APKs. The local release materials include [Apache-2.0](LICENSE) and the
+packaged notices. Carried acceptance and publication require a maintainer
+scope decision and separate publication authorization.
 An invited [diagnostics email pilot](docs/reference/DIAGNOSTICS_EMAIL_PILOT_V1.md)
 is ready for the existing redacted summary export. The signed candidate's
 synthetic JSON passed intake and the maintainer confirmed email delivery.
