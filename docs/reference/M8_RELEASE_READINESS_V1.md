@@ -41,6 +41,7 @@ values printed. The local reports and release notes draft are under ignored
 | Cloud authorization and payload | No Supabase source changed since the M8.3 audit. M8.5 changed provider failure text and settings feedback. No request contract or live provider acceptance change. |
 | Artifact credentials | Common secret-pattern and forbidden filename scan passed on the actual signed candidates. |
 | Private reporting | GitHub private vulnerability reporting is enabled and verified through the repository API. The [security policy](../../SECURITY.md) links to the private form. |
+| Voluntary diagnostics pilot | The [email intake checker](DIAGNOSTICS_EMAIL_PILOT_V1.md) accepted a synthetic redacted summary from the signed candidate. The maintainer confirmed receipt of the test email and JSON attachment. The tester invitation is ready locally. |
 | Open-source licensing | The maintainer selected [Apache-2.0](../../LICENSE) for Traelyx source. A copy of the project license and the notice payloads found in all three signed APKs are staged locally. The signed candidate predates the license commit. Verify the final source package and remaining third-party obligations before release. |
 | APK and model size | All APK byte sizes match M8.7. No bundled model artifacts. Arm64 is under the provisional size budget. |
 | Critical regression and recorder cost | Candidate source suites and signed emulator smoke passed. Completed a 30-minute unplugged recorder window. The strict screen-off and idle criteria remain open. |

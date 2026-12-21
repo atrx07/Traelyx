@@ -154,6 +154,12 @@ Exports intended for personal use may contain precise data. Debug/community expo
 
 M5.9 keeps `.tripdebug` explicitly `precise_private` and not anonymized. Its separate `redacted_trip_summary` version 1 omits precise route, raw telemetry, identifiers, vehicle/account/device identity, storage metadata, and wall-clock time. The app describes it as redacted, not anonymous, and neither export path uploads data.
 
+For the invited [diagnostics email pilot](../reference/DIAGNOSTICS_EMAIL_PILOT_V1.md),
+testers separately choose whether to send device details, one redacted summary,
+or both to a private maintainer inbox. The email exposes the sender address to
+the recipient. Pilot consent covers app troubleshooting. The pilot guide
+specifies report expiry and how to request deletion.
+
 ## 11. Logging
 
 Production logs should avoid precise coordinates unless a diagnostic mode is explicitly enabled. Diagnostic bundles should allow redaction/anonymization before sharing.

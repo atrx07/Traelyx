@@ -23,6 +23,7 @@ recording policy, delivered samples and all quality flags.
 - [x] Run an offline install and upgrade smoke test with the signed ARM64 APKs under emulator translation.
 - [x] Quantify monitor overhead, recorder CPU and delivered sensor rates.
 - [ ] Measure a longer unplugged screen-off recording and assess battery, thermal and continuity evidence.
+- [x] Verify the private diagnostics email pilot before first publication.
 - [ ] Prepare local release materials and resolve or identify open acceptance gates.
 - [ ] Report actual readiness and stop at the publication hold.
 
@@ -40,6 +41,21 @@ as required by the [open-source policy](../../governance/OPEN_SOURCE_POLICY.md).
 The ignored `.dart_tool/m8-release-readiness/release-license-materials/`
 contains the canonical project license and the identical notice payloads found
 in all three signed APKs.
+
+## Pre-publication diagnostics pilot
+
+The maintainer authorized an invitation-only email pilot before first
+publication. Use the signed candidate's existing redacted trip summary export
+and optional device details for app diagnostics. The
+[pilot guide](../../reference/DIAGNOSTICS_EMAIL_PILOT_V1.md) defines consent,
+local attachment checks, private handling, and deletion.
+
+The exact signed x86-64 candidate ran offline on an isolated emulator and
+exported a synthetic trip through **You → Data & Export**. The actual JSON
+passed the intake checker. Host tests reject wrong privacy flags, unknown or
+duplicate fields, invalid values, oversized files and precise archives. The
+maintainer confirmed that the test email and its synthetic JSON attachment
+arrived in the dedicated inbox. The tester invitation is ready locally.
 
 ## Checkpoint
 

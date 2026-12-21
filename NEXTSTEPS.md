@@ -86,6 +86,9 @@ jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
    candidate APKs passed the packaged backup and transfer checks.
 4. Verify that the final source and distribution materials include the
    maintainer-selected Apache-2.0 license and applicable third-party notices.
+5. Use the local invitation to onboard selected testers to the
+   [private diagnostics email pilot](docs/reference/DIAGNOSTICS_EMAIL_PILOT_V1.md).
+   The signed candidate's redacted export and synthetic email delivery passed.
 
 ## Pre-release recorder profiling follow-up
 

@@ -297,6 +297,9 @@ jobs:
           python -m py_compile tool/release_signing_setup.py tool/release_signing_phone_setup.py tool/release_apk.py
           python -W error::ResourceWarning -m unittest tests.tool.test_release_signing_setup tests.tool.test_release_signing_phone_setup tests.tool.test_release_apk
 
+      - name: Test diagnostics pilot attachment validation
+        run: python -W error::ResourceWarning -m unittest tests.tool.test_validate_pilot_summary
+
       - name: Verify bounded recorder hardening operator
         run: |
           node --test tests/tool/test_recorder_hardening.mjs tests/tool/test_performance_math.mjs

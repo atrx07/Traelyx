@@ -93,6 +93,9 @@ rates and GNSS availability differed. The strict protocol and carried acceptance
 remain open.
 The maintainer selected [Apache-2.0](LICENSE) for Traelyx source. Publication
 remains held pending release checks and separate authorization.
+An invited [diagnostics email pilot](docs/reference/DIAGNOSTICS_EMAIL_PILOT_V1.md)
+is ready for the existing redacted summary export. The signed candidate's
+synthetic JSON passed intake and the maintainer confirmed email delivery.
 See `docs/reference/M7_HANDOFF_V1.md` and `M7_WRAPUP_HANDOFF.md` in active plans.
 
 Maintainer-authorized sequencing exception (2026-11-11): M7.1 and subsequently M7.2 development may
