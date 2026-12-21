@@ -90,19 +90,19 @@ Tecno recording completed with 3,325 verified chunks and about 40% of one CPU
 core. Two later runs finalized 1,834 and 1,843 intact chunks before Android
 terminated the isolated QA process during idle. Motion rates and GNSS
 availability differed from the first run. The third run recovered the finalized
-recording checkpoint and counted four screen-on probes. The strict protocol
-and carried acceptance remain open. A separate idle-only diagnostic had a
-217-second CPU suspend after PowerManager forcibly removed the QA wake lock.
+recording checkpoint and counted four screen-on probes. A separate idle-only
+diagnostic had a 217-second CPU suspend after PowerManager forcibly removed
+the QA wake lock.
 The removal policy and the earlier process terminations remain unexplained.
 A natural-idle trial passed a separate 180-second unplugged, screen-off window
-with 140.368 seconds of CPU suspend. The paired release measurement remains open.
-The paired Tecno run passed the strict screen-off recording window with 2,839
-intact chunks. The paired idle check failed because Android suspended the
-post-finalization QA work and delayed the handoff marker until after reconnect.
-The short Tecno rehearsal passed with the deferred QA inspector. The recorder
-handed off to passive idle 13 ms after finalization, and fixture validation ran
-after reconnect. The full 180-second unplugged, screen-off idle window was
-spent in CPU suspend. The sustained paired release measurement remains open.
+with 140.368 seconds of CPU suspend. An earlier paired run passed recording.
+Android suspended post-finalization QA validation and delayed the idle
+handoff until after reconnect. The revised protocol passed the full 35-minute
+Tecno run. All 180 recording probes were screen-off across 1,807.727 seconds,
+and the idle handoff followed finalization by 26 ms. Android reported 178.215
+seconds suspended in the 180-second passive window. The reconnect inspector
+and host decoder verified 1,835 intact chunks. Recorder efficiency disposition
+and carried release acceptance remain open.
 The maintainer selected [Apache-2.0](LICENSE) for Traelyx source. Publication
 remains held pending release checks and separate authorization.
 An invited [diagnostics email pilot](docs/reference/DIAGNOSTICS_EMAIL_PILOT_V1.md)

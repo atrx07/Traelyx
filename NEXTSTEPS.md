@@ -31,8 +31,8 @@ jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
 1. Finish the authorized readiness checks in
    `docs/exec-plans/active/M8_RELEASE_READINESS.md`. Candidate signatures,
    privacy audits, checksums and APK inventory are verified. The 30-minute
-   recorder evidence is collected. Resolve the strict screen-off/idle check,
-   measured recorder efficiency and carried acceptance gates. Keep publication
+   paired recorder and passive idle check passed. Resolve measured recorder
+   efficiency and carried acceptance gates. Keep publication
    held pending separate authorization. M8.9 is complete in
    `docs/exec-plans/active/M8_SIGNED_UPGRADE.md`. Signed x86_64 version 4002
    installed over 4001 and preserved the original trip, raw archive and settings.
@@ -100,12 +100,13 @@ terminated the isolated QA process during idle on both attempts. The standalone
 idle test confirmed forced QA wake-lock removal and 217 seconds of CPU suspend.
 The passive method passed a separate 180-second Tecno trial with 140.368
 seconds suspended. The paired Tecno recorder passed the strict screen-off
-window. A five-minute Tecno rehearsal verified the 13 ms idle handoff and
-post-reconnect fixture validation. Repeat the full 35-minute paired Tecno
-protocol with the same QA recorder and inspector.
-Record a measured optimization or efficiency acceptance rationale and resolve
-the strict protocol before lifting the release hold. Preserve recorder-owned
-CPU wakefulness, raw samples and quality flags across any optimization.
+window. The revised 35-minute paired run passed recording and passive idle,
+with a 26 ms handoff and 178.215 seconds suspended during the three-minute
+idle window. It averaged 11.548% of one core at about 101 Hz per motion stream
+with zero GNSS fixes. Record a measured optimization or efficiency acceptance
+rationale before lifting the release hold. Differences in motion delivery and
+GNSS activity limit comparisons across runs. Preserve recorder-owned CPU
+wakefulness, raw samples and quality flags across any optimization.
 
 ## Deferred M7 acceptance / future ordinary trip
 

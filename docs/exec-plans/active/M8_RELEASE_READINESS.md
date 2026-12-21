@@ -22,7 +22,7 @@ recording policy, delivered samples and all quality flags.
 - [x] Enable and verify private reporting with maintainer approval and update the security policy.
 - [x] Run an offline install and upgrade smoke test with the signed ARM64 APKs under emulator translation.
 - [x] Quantify monitor overhead, recorder CPU and delivered sensor rates.
-- [ ] Measure a longer unplugged screen-off recording and assess battery, thermal and continuity evidence.
+- [x] Measure a longer unplugged screen-off recording and assess battery, thermal and continuity evidence.
 - [x] Verify the private diagnostics email pilot before first publication.
 - [ ] Prepare local release materials and resolve or identify open acceptance gates.
 - [ ] Report actual readiness and stop at the publication hold.
@@ -239,7 +239,7 @@ recorder output before evaluating passive idle after USB reconnect. The run
 passed the 1,808.067-second recorded window with zero screen-on probes. Native
 and host inspectors agreed on 2,839 intact chunks and completed finalization.
 
-The paired idle check remains open. PowerManager forcibly removed the QA
+That paired idle check failed. PowerManager forcibly removed the QA
 finalization wake lock after 10.051 seconds, and the CPU suspended while
 post-finalization validation was pending. The handoff marker was written
 301.735 seconds after recorder finalization, after reconnect. A separate
@@ -278,6 +278,31 @@ for as CPU suspend. Rounded battery endpoints were both 72%.
 
 The verified fixture was archived locally and only the journal-owned QA trip
 was removed. Ordinary recorder, Guardian, and preference fingerprints matched
-after cleanup. Use the same QA APKs for the next full 35-minute paired run.
-Publication remains on hold pending the full paired measurement and the other
-M8.10 release checks.
+after cleanup. The full paired run used the same verified QA APKs.
+
+### Sustained run with deferred fixture validation
+
+The full 35-minute Tecno protocol passed. The clock calibration bracket was
+1,110 ms. The timed recorder ran for 1,807.727 seconds, with all 180 probes
+screen-off. The 26 ms finalization-to-handoff interval was captured before
+the reconnect inspector started. The inspector and independent host decoder
+agreed on 1,835 intact chunks and exact window counts and gaps. The motion
+streams delivered about 100.6 Hz each, with gaps of 84.529 ms for the
+accelerometer and 174.110 ms for the gyroscope. There were zero GNSS fixes.
+
+The passive idle control covered all 180 seconds unplugged and screen-off,
+with 178.215 seconds of CPU suspend and 1.785 seconds awake. The maintainer
+reported receiving Wi-Fi notifications during the run. The recording probes
+and battery history showed no screen wake in the required interval. Rounded
+battery level changed from 72% to 71% during recording and was 71% at both
+idle endpoints. Battery temperature was 32–34 °C during recording and all
+sampled thermal statuses were 0. The recorder process averaged 11.548% of one
+CPU core, including 0.270 percentage points on the QA monitor thread. The
+charge-counter drop was 50,000 µAh, with resolution and calibration unverified.
+The previous higher CPU measurements used different delivered motion rates
+and GNSS conditions. An efficiency disposition still needs to be recorded.
+
+The verified QA fixture was archived locally and scoped cleanup removed only
+that journal-owned trip. Ordinary app fingerprints matched after cleanup.
+The signed release candidate and production recorder are unchanged. M8.10
+remains active and publication remains on hold.

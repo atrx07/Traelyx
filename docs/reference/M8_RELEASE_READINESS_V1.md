@@ -44,7 +44,7 @@ values printed. The local reports and release notes draft are under ignored
 | Voluntary diagnostics pilot | The [email intake checker](DIAGNOSTICS_EMAIL_PILOT_V1.md) accepted a synthetic redacted summary from the signed candidate. The maintainer confirmed receipt of the test email and JSON attachment. The tester invitation is ready locally. |
 | Open-source licensing | The maintainer selected [Apache-2.0](../../LICENSE) for Traelyx source. A copy of the project license and the notice payloads found in all three signed APKs are staged locally. The signed candidate predates the license commit. Verify the final source package and remaining third-party obligations before release. |
 | APK and model size | All APK byte sizes match M8.7. No bundled model artifacts. Arm64 is under the provisional size budget. |
-| Critical regression and recorder cost | Candidate source suites and signed emulator smoke passed. The latest 30-minute unplugged recorder window passed screen-off and motion continuity. The paired idle control remains open. |
+| Critical regression and recorder cost | Candidate source suites and signed emulator smoke passed. The full paired Tecno recorder and passive idle protocol passed. Recorder efficiency disposition remains open. |
 | Checksums, notes and known limits | Checksums reverified. Local release notes drafted with device limits and version-1 scoring. Publication stays separate. |
 
 The physical and scientific acceptance gates in the [M7 handoff](M7_HANDOFF_V1.md)
@@ -155,7 +155,7 @@ deep sleep. PowerManager did not report the reason for forcing the removals,
 and the retained DeviceIdleController history showed no mode transition in the
 run window. No new QA process termination was recorded. The preceding paired
 runs' SIGKILLs remain unexplained. Ordinary app fingerprints matched. The
-standalone observation leaves paired battery and idle acceptance open.
+standalone observation left paired battery and idle acceptance open at that point.
 [Android clock semantics](https://developer.android.com/reference/android/os/SystemClock),
 [AOSP battery-history CPU tracking](https://android.googlesource.com/platform/frameworks/base/%2B/d0db6f0/core/java/com/android/internal/os/BatteryStatsImpl.java).
 
@@ -165,7 +165,7 @@ covered the fixed 180-second unplugged, screen-off measurement window after
 the settle period. It accounted for 140.368 seconds suspended and 39.632
 seconds awake. The last reported battery level at both endpoints was 39%.
 Battery level resolution limits what can be inferred about drain. Ordinary
-app fingerprints matched and the paired release gate remains open.
+app fingerprints matched. The standalone trial covered idle only.
 
 ## Paired recording result
 
@@ -189,7 +189,7 @@ returned about 8.707 seconds before the latest calibrated handoff instant.
 Using only the verified recorder-finalization marker, a retrospective
 three-minute window was screen-off and unplugged with 178.419 seconds of CPU
 suspend. Battery level remained 37% at both rounded endpoints. This interval
-overlapped pending QA validation and leaves the paired release gate open.
+overlapped pending QA validation and was retained as a diagnostic observation.
 Fixture verification and cleanup were scoped to the backed-up QA recording.
 The ordinary app preservation fingerprints matched after cleanup.
 
@@ -205,4 +205,29 @@ With a 1,250 ms clock bracket and a 10-second settle, battery history recorded
 180 seconds of CPU suspend in the full 180-second unplugged, screen-off idle
 window. The last reported battery level was 72% at both endpoints. Only the
 archived QA fixture was removed. Ordinary app fingerprints matched after
-cleanup. The full paired 35-minute protocol remains open.
+cleanup. This rehearsal verified handoff timing ahead of the sustained run.
+
+## Sustained recording and passive idle result
+
+The full 35-minute Tecno protocol passed. Recording lasted 1,807.727 seconds
+with zero screen-on probes out of 180. Fixture validation was still pending
+at the 26 ms handoff and ran after reconnect. Native and host inspection agreed
+on 1,835 intact chunks and the exact recording window counts and gaps. Each
+motion stream averaged about 100.6 Hz and the maximum window gaps were below
+175 ms. The fixture had zero GNSS fixes and retained unreliable accelerometer
+accuracy flags.
+
+The passive window was screen-off and unplugged for 180 seconds, including
+178.215 seconds of CPU suspend and 1.785 seconds awake. Battery history showed
+no screen wake through the required interval despite reported notifications.
+Rounded battery level moved from 72% to 71% during recording and was 71% at both
+idle endpoints. Battery temperature was 32–34 °C and the reported Android
+thermal status stayed at 0 in the recording probes. Recorder-process CPU
+averaged 11.548% of one core, including 0.270 percentage points on the QA
+monitor thread. The earlier roughly 40% observations had different delivered
+motion rates and GNSS activity. Recorder efficiency acceptance remains open.
+
+The verified fixture was archived locally. Only the journal-owned QA trip was
+removed and ordinary app fingerprints matched after cleanup. This evidence
+covers the isolated QA recorder on one phone. It leaves native signed ARM,
+other OEM and vehicle acceptance open.
