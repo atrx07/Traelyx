@@ -18,6 +18,27 @@ function localArtifact(path) {
   return path;
 }
 
+export async function inspectPairedFixture(adb, pairedRunId) {
+  const services = await adb(['shell', 'dumpsys', 'activity', 'services', qa]);
+  if (/PerformanceControlService|RecorderService/.test(services)) throw new Error('paired_controller_still_active');
+  const battery = await adb(['shell', 'dumpsys', 'battery']);
+  if (!/^\s*(?:AC|USB) powered: true\s*$/m.test(battery)) throw new Error('paired_inspection_requires_reconnect');
+  const result = await adb(['shell', 'am', 'instrument', '-w', '-r', '-e', 'phase', 'inspect', runner], 180_000);
+  const reports = [...result.matchAll(/^M8_PERFORMANCE_RESULT=(\{[^\r\n]+\})\r*$/gm)];
+  if (reports.length !== 1) throw new Error('missing_paired_fixture_inspection');
+  const inspection = JSON.parse(reports[0][1]);
+  if (inspection.contract_version !== 1 || inspection.phase !== 'inspect' ||
+      inspection.paired_run_id !== pairedRunId || typeof inspection.passed !== 'boolean') {
+    throw new Error('invalid_paired_fixture_inspection');
+  }
+  if (inspection.passed && (!inspection.recording_window_quality || !Number.isSafeInteger(inspection.chunks) ||
+      inspection.chunks <= 0 || inspection.recorder_error !== null || inspection.corrupt_chunks !== 0 ||
+      inspection.orphaned_writes !== 0 || inspection.ordering_violations !== 0)) {
+    throw new Error('invalid_paired_fixture_inspection');
+  }
+  return inspection;
+}
+
 async function main() {
   const options = {};
   for (let index = 2; index < process.argv.length; index += 2) {
@@ -30,9 +51,10 @@ async function main() {
   if (!options.adb || !/^[A-Za-z0-9_.:-]+$/.test(options.serial ?? '') ||
       ![...measurementPhases, 'collect'].includes(options.phase)) throw new Error('invalid_scope');
   if (options['recording-seconds'] !== undefined &&
-      (options.phase !== 'recorder' || !['600', '1800'].includes(options['recording-seconds']))) throw new Error('invalid_recording_duration');
-  if (options['paired-checkpoint'] && (options.phase !== 'recorder' || options['recording-seconds'] !== '1800')) {
-    throw new Error('paired_run_requires_sustained_recorder');
+      (options.phase !== 'recorder' || !['30', '600', '1800'].includes(options['recording-seconds']))) throw new Error('invalid_recording_duration');
+  if ((options['paired-checkpoint'] && (options.phase !== 'recorder' || !['30', '1800'].includes(options['recording-seconds']))) ||
+      (options['recording-seconds'] === '30' && !options['paired-checkpoint'])) {
+    throw new Error('paired_recording_duration_requires_matching_checkpoint');
   }
   localArtifact(options.checkpoint);
   if (options.output) localArtifact(options.output);
@@ -50,6 +72,7 @@ async function main() {
       const paired = JSON.parse(await readFile(localArtifact(options['paired-checkpoint']), 'utf8'));
       const boot = (await adb(['shell', 'settings', 'get', 'global', 'boot_count'])).trim();
       if (!paired.clock || !matchPassiveDevice(paired, options.serial, boot) ||
+          (paired.recording_seconds ?? 1800) !== Number(options['recording-seconds']) ||
           JSON.stringify(paired.fingerprints) !== JSON.stringify(baseline.fingerprints)) {
         throw new Error('invalid_paired_idle_baseline');
       }
@@ -130,6 +153,25 @@ async function main() {
   if (JSON.stringify(baseline.fingerprints) !== JSON.stringify(await mainPreservationFingerprint(adb))) {
     throw new Error('main_preservation_changed');
   }
+  if (report.fixture_validation_pending === true && baseline.paired_run_id &&
+      Number.isSafeInteger(report.finalized_elapsed_realtime_ms)) {
+    try {
+      report.post_reconnect_fixture_inspection = await inspectPairedFixture(adb, baseline.paired_run_id);
+      report.fixture_validation_pending = !report.post_reconnect_fixture_inspection.passed;
+      if (!report.fixture_validation_pending) {
+        report.recording_window_quality = report.post_reconnect_fixture_inspection.recording_window_quality;
+      }
+    } catch (error) {
+      report.fixture_inspection_error = /^[a-z_]+$/.test(error.message) ? error.message : 'paired_fixture_inspection_failed';
+    }
+    if (JSON.stringify(baseline.fingerprints) !== JSON.stringify(await mainPreservationFingerprint(adb))) {
+      throw new Error('main_preservation_changed');
+    }
+  }
+  if (report.fixture_validation_pending === true) {
+    report.passed = false;
+    report.failed_stage ??= 'post_reconnect_fixture_validation';
+  }
   report.main_recorder_guardian_preferences_preserved = true;
   if (report.passed && baseline.phase === 'recorder') {
     report.summary = { recorder: summarizeDevicePhase(report.recorder) };
@@ -141,7 +183,9 @@ async function main() {
   if (!options.output) throw new Error('missing_output');
   await writeFile(options.output, JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
   process.stdout.write(JSON.stringify({ phase: report.phase, passed: report.passed,
-    failed_stage: report.failed_stage, preserved: true, summary: report.summary }) + '\n');
+    failed_stage: report.failed_stage, preserved: true,
+    fixture_verified_after_reconnect: report.post_reconnect_fixture_inspection?.passed,
+    summary: report.summary }) + '\n');
   if (!report.passed) process.exitCode = 1;
 }
 

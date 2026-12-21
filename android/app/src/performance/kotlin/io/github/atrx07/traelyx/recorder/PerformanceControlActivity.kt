@@ -46,14 +46,16 @@ class PerformanceControlActivity : Activity() {
             savedInstanceState == null && !File(noBackupFilesDir, PerformanceControlService.JOURNAL_NAME).exists() &&
             (!idleOnly || !File(noBackupFilesDir, progressName).exists())) {
             val key = PerformanceControlService.RECORDING_SECONDS_EXTRA
+            val pairedRun = intent.getStringExtra(PerformanceControlService.PAIRED_RUN_EXTRA)
             if (!idleOnly) {
                 recordingSeconds = intent.getIntExtra(key, PerformanceControlService.DEFAULT_RECORDING_SECONDS)
                 check(recordingSeconds == PerformanceControlService.DEFAULT_RECORDING_SECONDS ||
-                    recordingSeconds == PerformanceControlService.SUSTAINED_RECORDING_SECONDS)
+                    recordingSeconds == PerformanceControlService.SUSTAINED_RECORDING_SECONDS ||
+                    (pairedRun != null && recordingSeconds == PerformanceControlService.PAIRED_REHEARSAL_SECONDS))
             }
             val start = Intent(this, PerformanceControlService::class.java).setAction(action)
             if (!idleOnly) start.putExtra(key, recordingSeconds)
-            intent.getStringExtra(PerformanceControlService.PAIRED_RUN_EXTRA)?.let {
+            pairedRun?.let {
                 start.putExtra(PerformanceControlService.PAIRED_RUN_EXTRA, it)
             }
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(start) else startService(start)
@@ -83,7 +85,7 @@ class PerformanceControlActivity : Activity() {
                 "Ready. When Codex confirms: unplug USB, press Power once to lock, then leave the phone unused for about $minutes minutes. A QA notification remains."
             }
             "complete" -> "QA finished. Reconnect USB for result verification."
-            "passive_idle_handoff" -> "Recording finalized. Leave the phone unplugged and locked until the full 35 minutes have passed."
+            "passive_idle_handoff" -> "Recording finalized. Leave the phone unplugged and locked until the full test time has passed."
             "failed" -> "QA stopped without a valid pass. Reconnect USB for inspection."
             else -> "Isolated QA status: $stage. Keep the phone unused while measuring."
         }

@@ -96,16 +96,31 @@ class RecorderPerformanceInstrumentation : Instrumentation() {
         val pending = requireNotNull(AtomicRecorderFinalizationStore(app).load(id))
         val store = AtomicFileTelemetryChunkStore(app)
         val catalog = store.scanMetadata(id)
-        val previous = mutableMapOf<TelemetryChannel, Long>()
-        val gaps = mutableMapOf<TelemetryChannel, Long>()
-        val counts = mutableMapOf<TelemetryChannel, Long>()
+        val fixtureWindow = if (owner.has("paired_run_id")) {
+            val pairedRun = owner.getString("paired_run_id")
+            val saved = File(app.noBackupFilesDir, "performance-recorder-result-v1.json")
+            val checkpoint = File(app.noBackupFilesDir, "performance-recorder-checkpoint-v1.json")
+            val evidence = JSONObject((if (saved.exists()) saved else checkpoint).readText())
+            check(evidence.getInt("contract_version") == 1 && evidence.getString("phase") == "recorder")
+            check(evidence.getString("paired_run_id") == pairedRun && evidence.getBoolean("fixture_validation_pending"))
+            report.put("paired_run_id", pairedRun)
+            evidence.getJSONObject("fixture_window")
+        } else null
+        val windowBounds = fixtureWindow?.let {
+            val start = it.getLong("start_ns")
+            val end = it.getLong("end_ns")
+            check(start >= 0 && end > start)
+            start..end
+        }
+        val whole = ChannelCoverage(0L)
+        val window = windowBounds?.let { ChannelCoverage(it.first) }
         for (chunk in catalog.chunks) {
             val decoded = TelemetryChunkCodec.decode(requireNotNull(store.read(id, chunk.sequence))) as TelemetryChunkDecodeResult.Success
             for (sample in decoded.chunk.records) {
-                gaps[sample.channel] = maxOf(gaps[sample.channel] ?: 0L,
-                    sample.tripElapsedNanos - (previous[sample.channel] ?: 0L))
-                previous[sample.channel] = sample.tripElapsedNanos
-                counts[sample.channel] = (counts[sample.channel] ?: 0L) + 1
+                whole.add(sample.channel, sample.tripElapsedNanos)
+                if (windowBounds != null && sample.tripElapsedNanos in windowBounds) {
+                    requireNotNull(window).add(sample.channel, sample.tripElapsedNanos)
+                }
             }
         }
         val end = catalog.lastVerifiedEndElapsedNanos ?: 0L
@@ -116,9 +131,51 @@ class RecorderPerformanceInstrumentation : Instrumentation() {
             .put("ordering_violations", catalog.orderingViolationCount)
             .put("recorder_error", pending.recorderErrorCode ?: JSONObject.NULL)
         for (channel in TelemetryChannel.entries) {
-            report.put("${channel.wireName}_samples", counts[channel] ?: 0L)
-            report.put("${channel.wireName}_max_gap_ms", if (previous[channel] == null) JSONObject.NULL
-                else maxOf(gaps[channel] ?: 0L, end - requireNotNull(previous[channel])) / 1_000_000.0)
+            report.put("${channel.wireName}_samples", whole.count(channel))
+            report.put("${channel.wireName}_max_gap_ms", whole.maxGapMs(channel, end) ?: JSONObject.NULL)
+        }
+        if (fixtureWindow != null && windowBounds != null && window != null) {
+            stage = "paired_fixture_integrity"
+            check(catalog.chunks.isNotEmpty() && pending.recorderErrorCode == null &&
+                catalog.corruptChunkCount == 0 && catalog.orphanedWriteCount == 0 && catalog.orderingViolationCount == 0)
+            val seconds = (windowBounds.last - windowBounds.first) / 1_000_000_000.0
+            val quality = JSONObject().put("duration_seconds", seconds)
+                .put("minimum_observed_to_configured_rate", .90).put("maximum_motion_gap_budget_ms", 1000)
+            for (channel in TelemetryChannel.entries) {
+                val name = channel.wireName
+                val hz = window.count(channel) / seconds
+                quality.put("${name}_samples", window.count(channel)).put("${name}_effective_hz", hz)
+                    .put("${name}_max_gap_ms", window.maxGapMs(channel, windowBounds.last) ?: JSONObject.NULL)
+                if (channel == TelemetryChannel.GNSS) continue
+                val period = fixtureWindow.getLong("${name}_period_micros")
+                check(period > 0)
+                quality.put("${name}_configured_period_micros", period)
+                    .put("${name}_observed_to_configured_rate", hz / (1_000_000.0 / period))
+            }
+            report.put("recording_window_quality", quality)
+            stage = "paired_motion_continuity"
+            for (name in listOf("accelerometer", "gyroscope")) {
+                check(quality.getDouble("${name}_observed_to_configured_rate") >= .90 &&
+                    quality.getDouble("${name}_max_gap_ms") <= 1000.0)
+            }
+        }
+    }
+
+    private class ChannelCoverage(private val start: Long) {
+        private val previous = mutableMapOf<TelemetryChannel, Long>()
+        private val gaps = mutableMapOf<TelemetryChannel, Long>()
+        private val counts = mutableMapOf<TelemetryChannel, Long>()
+
+        fun add(channel: TelemetryChannel, offset: Long) {
+            gaps[channel] = maxOf(gaps[channel] ?: 0L, offset - (previous[channel] ?: start))
+            previous[channel] = offset
+            counts[channel] = count(channel) + 1
+        }
+
+        fun count(channel: TelemetryChannel): Long = counts[channel] ?: 0L
+
+        fun maxGapMs(channel: TelemetryChannel, end: Long): Double? = previous[channel]?.let {
+            maxOf(gaps.getValue(channel), end - it) / 1_000_000.0
         }
     }
 

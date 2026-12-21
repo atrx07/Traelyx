@@ -205,10 +205,11 @@ Calibration rejects ambiguous transitions and brackets wider than five seconds.
 Arm `tool/performance_device.mjs --phase recorder --recording-seconds 1800`
 with `--paired-checkpoint` pointing to that calibration and a separate recorder
 `--checkpoint`. The recorder's own lease covers the recording. The isolated
-controller persists a checkpoint after verified finalization, then validates
-the owned fixture. It releases the short QA finalization lease, stops its
-foreground notification, and records the passive handoff time. The controller
-retains its QA-owned raw fixture for private verification and scoped cleanup.
+controller verifies the finalization record and persists a checkpoint. It
+removes its foreground notification,
+releases the short QA finalization lease, and records the passive handoff time.
+The controller retains the QA-owned raw fixture and the exact recording window
+bounds for verification after USB reconnect.
 
 After the full 35-minute handoff, collect the recorder report first. Then run
 `tool/passive_idle.mjs --phase collect` with the calibration checkpoint and
@@ -217,6 +218,10 @@ must match the same run ID. Battery history measures a 180-second idle window
 starting ten seconds after the latest possible handoff. A recording error,
 interrupted screen-off period, uncertain handoff, or early recharge keeps the
 paired release check open. Keep raw evidence and device identifiers out of Git.
+Recorder collection runs the isolated inspector only with USB power restored
+and the QA services stopped. The inspector checks the matching journal,
+finalization, raw integrity, and the original motion coverage thresholds within
+the saved window.
 
 The isolated QA APK
 `39ceeb418e8061fb754bf7abd185c887537c0e3ae810809d1c196cd65e2a47dc`
@@ -243,3 +248,22 @@ finalization was screen-off and unplugged for 180 seconds, including 178.419
 seconds of observed CPU suspend. It overlapped pending QA validation. Preserve
 the formal failure and move expensive fixture validation past handoff and onto
 the host-side collection path before repeating the paired run.
+
+### Rehearse deferred fixture validation
+
+Use `--phase prepare-paired --rehearsal` for clock calibration and
+`--phase recorder --recording-seconds 30 --paired-checkpoint` for the short
+rehearsal. Allow five minutes unplugged with the screen off. On reconnect,
+preserve the raw handoff report and check that it has the handoff timestamp and
+pending fixture status before the collector runs the inspector. Verify that
+the collected report includes exact measured-window quality and that the
+paired passive window passed. The short rehearsal tests ordering and timing.
+The sustained release gate stays open.
+
+The new QA recorder APK is
+`ebf394479a16d4a0fb4aa41f593904a53536c58c65fad5eebba551bac2bf63c7` and its
+isolated inspector is
+`a5bb8958d8c73de0346fac71c3a0dba56fe8a7662d2e5b76db9e7fa3e7cbcdc7`.
+Profile build, Android test compilation, profile lint, 38 native recorder
+tests, 28 host tests, and repository validation passed. The short Tecno
+rehearsal is pending.

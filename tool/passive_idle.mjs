@@ -101,16 +101,18 @@ export function matchPassiveDevice(baseline, serial, boot) {
 }
 
 export function pairedIdleAnchor(rows, baseline, report) {
+  const recordingMs = (baseline?.recording_seconds ?? PAIRED_RECORDING_MS / 1000) * 1000;
   const clock = baseline?.clock;
   const finalized = report?.finalized_elapsed_realtime_ms;
   const handoff = report?.passive_idle_handoff_elapsed_realtime_ms;
-  if (!clock || !Number.isSafeInteger(clock.edge_to_watermark_ms) || clock.edge_to_watermark_ms < 0 ||
+  if (![30_000, PAIRED_RECORDING_MS].includes(recordingMs) || !clock ||
+      !Number.isSafeInteger(clock.edge_to_watermark_ms) || clock.edge_to_watermark_ms < 0 ||
       !Number.isSafeInteger(clock.lower_ms) || !Number.isSafeInteger(clock.upper_ms) ||
       clock.upper_ms < clock.lower_ms || clock.upper_ms - clock.lower_ms > MAX_CLOCK_BRACKET_MS ||
       report?.contract_version !== 1 || report.phase !== 'recorder' || report.paired_run_id !== baseline.salt ||
-      report.requested_recording_seconds !== PAIRED_RECORDING_MS / 1000 || report.recorder?.duration_ms < PAIRED_RECORDING_MS ||
+      report.requested_recording_seconds !== recordingMs / 1000 || report.recorder?.duration_ms < recordingMs ||
       !Number.isFinite(report.recorder?.duration_ms) || !Number.isSafeInteger(finalized) ||
-      !Number.isSafeInteger(handoff) || finalized < clock.upper_ms + PAIRED_RECORDING_MS || handoff < finalized) {
+      !Number.isSafeInteger(handoff) || finalized < clock.upper_ms + recordingMs || handoff < finalized) {
     throw new Error('invalid_paired_recording_handoff');
   }
   const edge = findWatermark(rows, baseline.cursor).offset - clock.edge_to_watermark_ms;
@@ -118,6 +120,7 @@ export function pairedIdleAnchor(rows, baseline, report) {
     earliest_handoff_ms: edge + handoff - clock.upper_ms,
     latest_handoff_ms: edge + handoff - clock.lower_ms,
     clock_bracket_ms: clock.upper_ms - clock.lower_ms,
+    minimum_recording_ms: recordingMs,
   };
 }
 
@@ -144,7 +147,7 @@ export function summarizePassiveIdle(rows, cursor, paired) {
     if (row.powerConflict) throw new Error('inconsistent_power_history');
     if (state.plugged === true && row.state.plugged === false) unplugAt ??= offset;
     if (screenOffAt !== undefined) {
-      if (paired && paired.earliest_handoff_ms < screenOffAt + PAIRED_RECORDING_MS) {
+      if (paired && paired.earliest_handoff_ms < screenOffAt + (paired.minimum_recording_ms ?? PAIRED_RECORDING_MS)) {
         throw new Error('handoff_precedes_recording_window');
       }
       const start = (paired?.latest_handoff_ms ?? screenOffAt) + SETTLE_MS;
@@ -172,7 +175,8 @@ export function summarizePassiveIdle(rows, cursor, paired) {
           battery_level_percent_before_window_endpoints: [batteryStart, batteryEnd],
           coarse_battery_level_drop_percentage_points: batteryStart - batteryEnd,
           unplugged_screen_off_through_window: true,
-          ...(paired ? { anchor: 'recorder_finalization_handoff', clock_bracket_ms: paired.clock_bracket_ms } : {}),
+          ...(paired ? { anchor: 'recorder_finalization_handoff', clock_bracket_ms: paired.clock_bracket_ms,
+            rehearsal_only: paired.minimum_recording_ms === 30_000 } : {}),
           measurement_scope: 'Android battery-history state changes; battery levels are rounded last-reported values',
         };
       }
@@ -201,9 +205,11 @@ async function main() {
   const { values } = parseArgs({ options: {
     adb: { type: 'string' }, serial: { type: 'string' }, phase: { type: 'string' },
     checkpoint: { type: 'string' }, output: { type: 'string' }, 'recorder-report': { type: 'string' },
+    rehearsal: { type: 'boolean' },
   } });
   if (!values.adb || !/^[A-Za-z0-9_.:-]+$/.test(values.serial ?? '') ||
       !['prepare', 'prepare-paired', 'collect'].includes(values.phase)) throw new Error('invalid_scope');
+  if (values.rehearsal && values.phase !== 'prepare-paired') throw new Error('rehearsal_requires_paired_preparation');
   localArtifact(values.checkpoint);
   if (values.phase === 'collect') localArtifact(values.output);
   if (values['recorder-report']) localArtifact(values['recorder-report']);
@@ -237,7 +243,8 @@ async function main() {
         await adb(['shell', 'input', 'keyevent', '223']);
         const after = parseHistory(await history(), salt);
         const upper = (await readBootMillis()) + 10; // /proc/uptime is truncated to centiseconds.
-        baseline = { ...baseline, ...screenClockBracket(before, after, lower, upper) };
+        baseline = { ...baseline, ...screenClockBracket(before, after, lower, upper),
+          recording_seconds: values.rehearsal ? 30 : PAIRED_RECORDING_MS / 1000 };
       } finally {
         await adb(['shell', 'input', 'keyevent', '224']);
       }
@@ -259,7 +266,7 @@ async function main() {
     const recorder = baseline.clock ? JSON.parse(await readFile(values['recorder-report'], 'utf8')) : undefined;
     const anchor = recorder ? pairedIdleAnchor(rows, baseline, recorder) : undefined;
     report = { passed: true, ...summarizePassiveIdle(rows, baseline.cursor, anchor) };
-    if (recorder) report.paired_recording_passed = recorder.passed === true;
+    if (recorder) report.paired_recording_passed = recorder.passed === true && recorder.fixture_validation_pending !== true;
   } catch (error) {
     report = { passed: false, failed_stage: /^[a-z_]+$/.test(error.message) ? error.message : 'history_unreadable' };
   }

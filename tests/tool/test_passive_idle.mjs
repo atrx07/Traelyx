@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { historyCursor, pairedIdleAnchor, parseHistory, screenClockBracket, summarizePassiveIdle } from '../../tool/passive_idle.mjs';
+import { inspectPairedFixture } from '../../tool/performance_device.mjs';
 
 const salt = 'fixture';
 const initial = [
@@ -122,7 +123,8 @@ const pairedEvents = [
 test('places paired idle after the latest possible recorder handoff using the rebased clock', () => {
   const rows = decode([...calibration, ...pairedEvents], 8000);
   const anchor = pairedIdleAnchor(rows, pairedBaseline, finalized);
-  assert.deepEqual(anchor, { earliest_handoff_ms: 1_837_600, latest_handoff_ms: 1_838_000, clock_bracket_ms: 400 });
+  assert.deepEqual(anchor, { earliest_handoff_ms: 1_837_600, latest_handoff_ms: 1_838_000,
+    clock_bracket_ms: 400, minimum_recording_ms: 1_800_000 });
   const result = summarizePassiveIdle(rows, pairedBaseline.cursor, anchor);
   assert.equal(result.anchor, 'recorder_finalization_handoff');
   assert.equal(result.clock_bracket_ms, 400);
@@ -144,4 +146,36 @@ test('rejects early wake or reconnect even if the earlier idle-only interval wou
     assert.throws(() => summarizePassiveIdle(rows, pairedBaseline.cursor, pairedIdleAnchor(rows, pairedBaseline, finalized)),
       /screen_or_power_changed_before_idle_complete/);
   }
+});
+
+test('binds a short recording to a rehearsal checkpoint and labels its idle result', () => {
+  const events = [
+    ...pairedEvents.slice(0, 3), [70_000, '033 -running'], [246_000, '033 +running'],
+    [254_000, '033 +screen'], [255_000, '033 status=charging plug=usb +plugged'],
+  ];
+  const rows = decode([...calibration, ...events]);
+  const short = { ...finalized, requested_recording_seconds: 30, recorder: { duration_ms: 30_100 },
+    finalized_elapsed_realtime_ms: 150_500, passive_idle_handoff_elapsed_realtime_ms: 151_000 };
+  assert.throws(() => pairedIdleAnchor(rows, pairedBaseline, short), /invalid_paired_recording_handoff/);
+  const anchor = pairedIdleAnchor(rows, { ...pairedBaseline, recording_seconds: 30 }, short);
+  const result = summarizePassiveIdle(rows, pairedBaseline.cursor, anchor);
+  assert.equal(result.rehearsal_only, true);
+  assert.equal(result.observed_cpu_suspend_ms, 176_000);
+});
+
+test('the paired inspector waits for stopped services and verifies the matching owned recording', async () => {
+  const quality = { duration_seconds: 30.1, accelerometer_samples: 3100, gyroscope_samples: 3100 };
+  const valid = { contract_version: 1, phase: 'inspect', paired_run_id: 'sample', passed: true, chunks: 31,
+    corrupt_chunks: 0, orphaned_writes: 0, ordering_violations: 0, recorder_error: null, recording_window_quality: quality };
+  const fake = (services, inspection, powered = true) => async args => {
+    if (args[2] === 'activity') return services;
+    if (args[2] === 'battery') return `  USB powered: ${powered}\r\n`;
+    assert.equal(args[7], 'inspect');
+    return `\r\nM8_PERFORMANCE_RESULT=${JSON.stringify(inspection)}\r\n`;
+  };
+  await assert.rejects(inspectPairedFixture(fake('PerformanceControlService', valid), 'sample'), /paired_controller_still_active/);
+  await assert.rejects(inspectPairedFixture(fake('', valid, false), 'sample'), /paired_inspection_requires_reconnect/);
+  await assert.rejects(inspectPairedFixture(fake('', { ...valid, paired_run_id: 'earlier' }), 'sample'), /invalid_paired_fixture_inspection/);
+  await assert.rejects(inspectPairedFixture(fake('', { ...valid, corrupt_chunks: 1 }), 'sample'), /invalid_paired_fixture_inspection/);
+  assert.deepEqual(await inspectPairedFixture(fake('', valid), 'sample'), valid);
 });

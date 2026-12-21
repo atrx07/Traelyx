@@ -99,6 +99,8 @@ with 140.368 seconds of CPU suspend. The paired release measurement remains open
 The paired Tecno run passed the strict screen-off recording window with 2,839
 intact chunks. The paired idle check failed because Android suspended the
 post-finalization QA work and delayed the handoff marker until after reconnect.
+The deferred QA inspector passed host checks and Android lint. The short
+physical rehearsal remains pending.
 The maintainer selected [Apache-2.0](LICENSE) for Traelyx source. Publication
 remains held pending release checks and separate authorization.
 An invited [diagnostics email pilot](docs/reference/DIAGNOSTICS_EMAIL_PILOT_V1.md)
