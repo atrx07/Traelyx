@@ -192,3 +192,17 @@ suspend. Battery level remained 37% at both rounded endpoints. This interval
 overlapped pending QA validation and leaves the paired release gate open.
 Fixture verification and cleanup were scoped to the backed-up QA recording.
 The ordinary app preservation fingerprints matched after cleanup.
+
+## Deferred fixture validation rehearsal
+
+The five-minute Tecno rehearsal verified the revised handoff. The 30.174-second
+recording window stayed screen-off. The report captured before inspection
+showed passive idle handed off 13 ms after finalization with fixture validation
+still pending. After reconnect, native and independent host inspection agreed
+on 70 intact chunks and the exact recording-window sample counts and gaps.
+
+With a 1,250 ms clock bracket and a 10-second settle, battery history recorded
+180 seconds of CPU suspend in the full 180-second unplugged, screen-off idle
+window. The last reported battery level was 72% at both endpoints. Only the
+archived QA fixture was removed. Ordinary app fingerprints matched after
+cleanup. The full paired 35-minute protocol remains open.

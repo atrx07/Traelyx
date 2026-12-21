@@ -265,5 +265,19 @@ The new QA recorder APK is
 isolated inspector is
 `a5bb8958d8c73de0346fac71c3a0dba56fe8a7662d2e5b76db9e7fa3e7cbcdc7`.
 Profile build, Android test compilation, profile lint, 38 native recorder
-tests, 28 host tests, and repository validation passed. The short Tecno
-rehearsal is pending.
+tests, 28 host tests, and repository validation passed.
+
+The five-minute Tecno rehearsal passed. The clock calibration bracket was
+1,250 ms. The 30.174-second recording window stayed screen-off. The raw
+report captured before the inspector showed the handoff 13 ms after recorder
+finalization with fixture validation pending. After reconnect, the inspector
+verified 70 intact chunks. Independent decoding matched the exact window
+sample counts and maximum gaps. The 180-second passive window after the
+10-second settle was unplugged and screen-off, with all 180 seconds accounted
+for as CPU suspend. Rounded battery endpoints were both 72%.
+
+The verified fixture was archived locally and only the journal-owned QA trip
+was removed. Ordinary recorder, Guardian, and preference fingerprints matched
+after cleanup. Use the same QA APKs for the next full 35-minute paired run.
+Publication remains on hold pending the full paired measurement and the other
+M8.10 release checks.

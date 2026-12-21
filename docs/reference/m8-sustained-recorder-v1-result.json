@@ -218,5 +218,26 @@
     "owned_qa_fixture_privately_backed_up_and_verified": true,
     "only_journal_owned_qa_fixture_cleaned": true
   },
-  "release_disposition": "The latest strict recording window passed and the standalone passive control passed. Paired idle acceptance remains open after a delayed QA handoff. CPU observations used different delivered motion rates and GNSS conditions. Recorder optimization and efficiency acceptance remain open."
+  "deferred_fixture_rehearsal": {
+    "status": "passed",
+    "rehearsal_only": true,
+    "clock_bracket_ms": 1250,
+    "recording_window_seconds": 30.174,
+    "recording_screen_off_verified": true,
+    "finalization_to_handoff_ms": 13,
+    "fixture_validation_pending_before_reconnect_inspection": true,
+    "fixture_verified_after_reconnect": true,
+    "full_qa_trip_verified_chunks": 70,
+    "independent_host_and_native_window_coverage_agree": true,
+    "idle_settle_seconds": 10,
+    "idle_window_seconds": 180,
+    "observed_cpu_suspend_seconds": 180,
+    "observed_cpu_awake_seconds": 0,
+    "unplugged_screen_off_through_idle_window": true,
+    "last_reported_battery_levels_percent": [72, 72],
+    "ordinary_recorder_guardian_preferences_match_after_collection_and_cleanup": true,
+    "owned_qa_fixture_privately_backed_up_and_verified": true,
+    "only_journal_owned_qa_fixture_cleaned": true
+  },
+  "release_disposition": "The latest strict recording window and standalone passive control passed. The short rehearsal verified the revised paired handoff and reconnect inspection. Sustained paired idle acceptance remains open. CPU observations used different delivered motion rates and GNSS conditions. Recorder optimization and efficiency acceptance remain open."
 }

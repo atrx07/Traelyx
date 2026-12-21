@@ -100,8 +100,9 @@ terminated the isolated QA process during idle on both attempts. The standalone
 idle test confirmed forced QA wake-lock removal and 217 seconds of CPU suspend.
 The passive method passed a separate 180-second Tecno trial with 140.368
 seconds suspended. The paired Tecno recorder passed the strict screen-off
-window. Fixture validation now runs after reconnect in the QA collector.
-Verify the handoff in a short Tecno rehearsal before a further long run.
+window. A five-minute Tecno rehearsal verified the 13 ms idle handoff and
+post-reconnect fixture validation. Repeat the full 35-minute paired Tecno
+protocol with the same QA recorder and inspector.
 Record a measured optimization or efficiency acceptance rationale and resolve
 the strict protocol before lifting the release hold. Preserve recorder-owned
 CPU wakefulness, raw samples and quality flags across any optimization.
