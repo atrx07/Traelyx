@@ -169,5 +169,54 @@
     "last_reported_battery_levels_percent": [39, 39],
     "ordinary_recorder_guardian_preferences_match": true
   },
-  "release_disposition": "Three attempts supply sustained recording evidence and the standalone passive idle method passed. Strict continuously screen-off recording and paired unplugged idle acceptance remain open. The CPU observations used different delivered motion rates and GNSS conditions. No recorder optimization or efficiency acceptance asserted."
+  "paired_attempt": {
+    "status": "strict_recording_passed_late_idle_handoff",
+    "qa_apk_sha256": "39ceeb418e8061fb754bf7abd185c887537c0e3ae810809d1c196cd65e2a47dc",
+    "clock_bracket_ms": 940,
+    "recording": {
+      "duration_seconds": 1808.067,
+      "uptime_seconds": 1808.067,
+      "unplugged_discharging_screen_off_probes": 180,
+      "process_cpu_percent_one_core": 39.765,
+      "monitor_thread_cpu_percent_one_core": 0.276,
+      "effective_accelerometer_hz": 197.814,
+      "effective_gyroscope_hz": 197.813,
+      "maximum_accelerometer_window_gap_ms": 10.008,
+      "maximum_gyroscope_window_gap_ms": 14.932,
+      "gnss_window_samples": 1659,
+      "maximum_gnss_window_gap_seconds": 54.733,
+      "battery_level_percent": [39, 37],
+      "reported_charge_counter_drop_microah": 100000,
+      "battery_temperature_c_range": [35, 35],
+      "android_thermal_statuses_observed": [0]
+    },
+    "full_qa_trip_including_warmup": {
+      "duration_to_last_sample_seconds": 1834.619,
+      "verified_chunks": 2839,
+      "corrupt_chunks": 0,
+      "orphaned_writes": 0,
+      "ordering_violations": 0,
+      "recorder_error": null,
+      "unreliable_accelerometer_samples": 360319,
+      "independent_host_and_native_inspection_agree": true
+    },
+    "idle_handoff": {
+      "formal_check_passed": false,
+      "qa_finalization_wake_lock_forced_off_after_seconds": 10.051,
+      "finalization_to_handoff_seconds": 301.735,
+      "usb_power_before_latest_handoff_seconds": 8.707
+    },
+    "retrospective_idle_from_finalization": {
+      "elapsed_idle_window_seconds": 180,
+      "observed_cpu_suspend_seconds": 178.419,
+      "observed_cpu_awake_seconds": 1.581,
+      "unplugged_screen_off_through_window": true,
+      "last_reported_battery_levels_percent": [37, 37],
+      "qa_validation_pending_during_window": true
+    },
+    "ordinary_recorder_guardian_preferences_match_after_collection_and_cleanup": true,
+    "owned_qa_fixture_privately_backed_up_and_verified": true,
+    "only_journal_owned_qa_fixture_cleaned": true
+  },
+  "release_disposition": "The latest strict recording window passed and the standalone passive control passed. Paired idle acceptance remains open after a delayed QA handoff. CPU observations used different delivered motion rates and GNSS conditions. Recorder optimization and efficiency acceptance remain open."
 }

@@ -231,4 +231,15 @@ The ignored checkpoints are
 `.dart_tool/m8-release-readiness/paired-recorder-before.json` and
 `.dart_tool/m8-release-readiness/paired-passive-before.json`. Collect the paired
 recorder output before evaluating passive idle after USB reconnect. The run
-result is pending.
+passed the 1,808.067-second recorded window with zero screen-on probes. Native
+and host inspectors agreed on 2,839 intact chunks and completed finalization.
+
+The paired idle check remains open. PowerManager forcibly removed the QA
+finalization wake lock after 10.051 seconds, and the CPU suspended while
+post-finalization validation was pending. The handoff marker was written
+301.735 seconds after recorder finalization, after reconnect. A separate
+retrospective window starting ten seconds after the latest possible recorder
+finalization was screen-off and unplugged for 180 seconds, including 178.419
+seconds of observed CPU suspend. It overlapped pending QA validation. Preserve
+the formal failure and move expensive fixture validation past handoff and onto
+the host-side collection path before repeating the paired run.

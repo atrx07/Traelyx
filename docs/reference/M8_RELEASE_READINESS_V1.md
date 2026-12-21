@@ -44,7 +44,7 @@ values printed. The local reports and release notes draft are under ignored
 | Voluntary diagnostics pilot | The [email intake checker](DIAGNOSTICS_EMAIL_PILOT_V1.md) accepted a synthetic redacted summary from the signed candidate. The maintainer confirmed receipt of the test email and JSON attachment. The tester invitation is ready locally. |
 | Open-source licensing | The maintainer selected [Apache-2.0](../../LICENSE) for Traelyx source. A copy of the project license and the notice payloads found in all three signed APKs are staged locally. The signed candidate predates the license commit. Verify the final source package and remaining third-party obligations before release. |
 | APK and model size | All APK byte sizes match M8.7. No bundled model artifacts. Arm64 is under the provisional size budget. |
-| Critical regression and recorder cost | Candidate source suites and signed emulator smoke passed. Completed a 30-minute unplugged recorder window. The strict screen-off and idle criteria remain open. |
+| Critical regression and recorder cost | Candidate source suites and signed emulator smoke passed. The latest 30-minute unplugged recorder window passed screen-off and motion continuity. The paired idle control remains open. |
 | Checksums, notes and known limits | Checksums reverified. Local release notes drafted with device limits and version-1 scoring. Publication stays separate. |
 
 The physical and scientific acceptance gates in the [M7 handoff](M7_HANDOFF_V1.md)
@@ -166,3 +166,29 @@ the settle period. It accounted for 140.368 seconds suspended and 39.632
 seconds awake. The last reported battery level at both endpoints was 39%.
 Battery level resolution limits what can be inferred about drain. Ordinary
 app fingerprints matched and the paired release gate remains open.
+
+## Paired recording result
+
+The Tecno passed 1,808.067 seconds of unplugged recording with all 180 probes
+screen-off. Native and host inspection agreed on 2,839 intact chunks and
+successful finalization. The exact measurement window delivered about 198 Hz
+per motion stream, with gaps below 15 ms and 1,659 GNSS fixes. The longest
+GNSS gap in that window was 54.733 seconds. Unreliable accelerometer accuracy
+remained flagged throughout the raw fixture. Process CPU averaged 39.765% of
+one core, including 0.276 percentage points on the monitor thread. Battery
+level moved from 39% to 37%, reported battery temperature stayed at 35 °C and
+Android thermal status stayed at 0. These observations cover this workload and
+device.
+
+The paired passive check failed because the QA handoff marker was late.
+PowerManager forced off the finalization wake lock after 10.051 seconds. The
+CPU suspended with post-finalization validation pending. The handoff marker
+was written 301.735 seconds after recorder finalization. USB power had already
+returned about 8.707 seconds before the latest calibrated handoff instant.
+
+Using only the verified recorder-finalization marker, a retrospective
+three-minute window was screen-off and unplugged with 178.419 seconds of CPU
+suspend. Battery level remained 37% at both rounded endpoints. This interval
+overlapped pending QA validation and leaves the paired release gate open.
+Fixture verification and cleanup were scoped to the backed-up QA recording.
+The ordinary app preservation fingerprints matched after cleanup.
