@@ -9,6 +9,8 @@ import { mainPreservationFingerprint } from './android_qa_preservation.mjs';
 const execFile = promisify(execFileCallback);
 const SETTLE_MS = 10_000;
 const WINDOW_MS = 180_000;
+const MAX_CLOCK_BRACKET_MS = 5000;
+const PAIRED_RECORDING_MS = 1_800_000;
 const ANCHOR_ROWS = 8;
 const EDITABLE_TAIL = 2;
 const historyLine = /^\s*(0|[+-](?:\d+d)?(?:\d+h)?(?:\d+m)?(?:\d+s)?(?:\d+ms)?)\s+\(\d+\)\s*(.*)$/;
@@ -79,7 +81,47 @@ function findWatermark(rows, cursor) {
   return { offset: rows[start].offset + cursor.tail_delta_ms, index: start + ANCHOR_ROWS - 1 };
 }
 
-export function summarizePassiveIdle(rows, cursor) {
+export function screenClockBracket(before, after, lowerMs, upperMs) {
+  const watermark = findWatermark(after, historyCursor(before));
+  if (!Number.isSafeInteger(lowerMs) || !Number.isSafeInteger(upperMs) || lowerMs < 0 ||
+      upperMs < lowerMs || upperMs - lowerMs > MAX_CLOCK_BRACKET_MS) throw new Error('clock_bracket_too_wide');
+  const fresh = after.slice(watermark.index + 1).filter(row => row.offset > watermark.offset);
+  const off = fresh.filter(row => row.state.screen === false);
+  if (off.length !== 1 || fresh.some(row => row.reset || row.powerConflict || row.state.plugged === false || row.state.screen === true)) {
+    throw new Error('ambiguous_clock_screen_transition');
+  }
+  const cursor = historyCursor(after);
+  return { cursor, clock: { edge_to_watermark_ms: findWatermark(after, cursor).offset - off[0].offset,
+    lower_ms: lowerMs, upper_ms: upperMs } };
+}
+
+export function matchPassiveDevice(baseline, serial, boot) {
+  return baseline?.contract_version === 1 && /^[0-9a-f]{32}$/.test(baseline.salt ?? '') &&
+    baseline.device === digest(baseline.salt, serial) && baseline.boot_count === boot;
+}
+
+export function pairedIdleAnchor(rows, baseline, report) {
+  const clock = baseline?.clock;
+  const finalized = report?.finalized_elapsed_realtime_ms;
+  const handoff = report?.passive_idle_handoff_elapsed_realtime_ms;
+  if (!clock || !Number.isSafeInteger(clock.edge_to_watermark_ms) || clock.edge_to_watermark_ms < 0 ||
+      !Number.isSafeInteger(clock.lower_ms) || !Number.isSafeInteger(clock.upper_ms) ||
+      clock.upper_ms < clock.lower_ms || clock.upper_ms - clock.lower_ms > MAX_CLOCK_BRACKET_MS ||
+      report?.contract_version !== 1 || report.phase !== 'recorder' || report.paired_run_id !== baseline.salt ||
+      report.requested_recording_seconds !== PAIRED_RECORDING_MS / 1000 || report.recorder?.duration_ms < PAIRED_RECORDING_MS ||
+      !Number.isFinite(report.recorder?.duration_ms) || !Number.isSafeInteger(finalized) ||
+      !Number.isSafeInteger(handoff) || finalized < clock.upper_ms + PAIRED_RECORDING_MS || handoff < finalized) {
+    throw new Error('invalid_paired_recording_handoff');
+  }
+  const edge = findWatermark(rows, baseline.cursor).offset - clock.edge_to_watermark_ms;
+  return {
+    earliest_handoff_ms: edge + handoff - clock.upper_ms,
+    latest_handoff_ms: edge + handoff - clock.lower_ms,
+    clock_bracket_ms: clock.upper_ms - clock.lower_ms,
+  };
+}
+
+export function summarizePassiveIdle(rows, cursor, paired) {
   const watermark = findWatermark(rows, cursor);
   if (rows.slice(watermark.index + 1).some(row => row.reset)) throw new Error('history_discontinuity');
   const epochStart = rows.findLastIndex((row, index) => index <= watermark.index && row.reset) + 1;
@@ -102,7 +144,10 @@ export function summarizePassiveIdle(rows, cursor) {
     if (row.powerConflict) throw new Error('inconsistent_power_history');
     if (state.plugged === true && row.state.plugged === false) unplugAt ??= offset;
     if (screenOffAt !== undefined) {
-      const start = screenOffAt + SETTLE_MS;
+      if (paired && paired.earliest_handoff_ms < screenOffAt + PAIRED_RECORDING_MS) {
+        throw new Error('handoff_precedes_recording_window');
+      }
+      const start = (paired?.latest_handoff_ms ?? screenOffAt) + SETTLE_MS;
       const end = start + WINDOW_MS;
       if (offset >= start && batteryStart === undefined) batteryStart = state.level;
       if (offset >= end && batteryEnd === undefined) batteryEnd = state.level;
@@ -127,6 +172,7 @@ export function summarizePassiveIdle(rows, cursor) {
           battery_level_percent_before_window_endpoints: [batteryStart, batteryEnd],
           coarse_battery_level_drop_percentage_points: batteryStart - batteryEnd,
           unplugged_screen_off_through_window: true,
+          ...(paired ? { anchor: 'recorder_finalization_handoff', clock_bracket_ms: paired.clock_bracket_ms } : {}),
           measurement_scope: 'Android battery-history state changes; battery levels are rounded last-reported values',
         };
       }
@@ -154,12 +200,13 @@ function localArtifact(path) {
 async function main() {
   const { values } = parseArgs({ options: {
     adb: { type: 'string' }, serial: { type: 'string' }, phase: { type: 'string' },
-    checkpoint: { type: 'string' }, output: { type: 'string' },
+    checkpoint: { type: 'string' }, output: { type: 'string' }, 'recorder-report': { type: 'string' },
   } });
   if (!values.adb || !/^[A-Za-z0-9_.:-]+$/.test(values.serial ?? '') ||
-      !['prepare', 'collect'].includes(values.phase)) throw new Error('invalid_scope');
+      !['prepare', 'prepare-paired', 'collect'].includes(values.phase)) throw new Error('invalid_scope');
   localArtifact(values.checkpoint);
   if (values.phase === 'collect') localArtifact(values.output);
+  if (values['recorder-report']) localArtifact(values['recorder-report']);
   const adb = async (args, timeout = 30_000) => (await execFile(values.adb,
     ['-s', values.serial, ...args], { timeout, maxBuffer: 16 * 1024 * 1024 })).stdout;
   if ((await adb(['get-state'])).trim() !== 'device' ||
@@ -171,25 +218,48 @@ async function main() {
   if (/RecorderService|PerformanceControlService/.test(qaServices)) throw new Error('isolated_service_active');
   const fingerprints = await mainPreservationFingerprint(adb);
   const history = () => adb(['shell', 'dumpsys', 'batterystats', '--history'], 60_000);
-  if (values.phase === 'prepare') {
+  if (values.phase !== 'collect') {
     const battery = await adb(['shell', 'dumpsys', 'battery']);
     if (!/^\s*(?:AC|USB) powered: true\s*$/m.test(battery)) throw new Error('wired_power_required_before_idle');
     const salt = randomBytes(16).toString('hex');
-    const cursor = historyCursor(parseHistory(await history(), salt));
-    await writeFile(values.checkpoint, JSON.stringify({ contract_version: 1, salt,
-      device: digest(salt, values.serial), boot_count: boot, cursor, fingerprints }) + '\n', { flag: 'wx' });
-    process.stdout.write('Passive idle checkpoint is ready. Unplug for four minutes with the screen off, then reconnect.\n');
+    const before = parseHistory(await history(), salt);
+    let baseline = { contract_version: 1, salt, device: digest(salt, values.serial), boot_count: boot, fingerprints };
+    if (values.phase === 'prepare-paired') {
+      const powerState = await adb(['shell', 'dumpsys', 'power']);
+      if (!/^\s*mWakefulness=Awake\s*$/m.test(powerState)) throw new Error('awake_phone_required_for_clock_calibration');
+      const readBootMillis = async () => {
+        const value = (await adb(['shell', 'cat', '/proc/uptime'])).split(/\s+/)[0];
+        if (!/^\d+\.\d{2}$/.test(value)) throw new Error('boot_clock_unavailable');
+        return Math.round(Number(value) * 1000);
+      };
+      const lower = await readBootMillis();
+      try {
+        await adb(['shell', 'input', 'keyevent', '223']);
+        const after = parseHistory(await history(), salt);
+        const upper = (await readBootMillis()) + 10; // /proc/uptime is truncated to centiseconds.
+        baseline = { ...baseline, ...screenClockBracket(before, after, lower, upper) };
+      } finally {
+        await adb(['shell', 'input', 'keyevent', '224']);
+      }
+    } else {
+      baseline.cursor = historyCursor(before);
+    }
+    await writeFile(values.checkpoint, JSON.stringify(baseline) + '\n', { flag: 'wx' });
+    process.stdout.write(values.phase === 'prepare-paired' ? 'Paired idle clock calibrated. Keep USB connected while arming the recorder.\n' :
+      'Passive idle checkpoint is ready. Unplug for four minutes with the screen off, then reconnect.\n');
     return;
   }
   const baseline = JSON.parse(await readFile(values.checkpoint, 'utf8'));
-  if (baseline.contract_version !== 1 || !/^[0-9a-f]{32}$/.test(baseline.salt ?? '') ||
-      baseline.device !== digest(baseline.salt, values.serial) || baseline.boot_count !== boot) {
-    throw new Error('wrong_device_or_boot');
-  }
+  if (!matchPassiveDevice(baseline, values.serial, boot)) throw new Error('wrong_device_or_boot');
+  if (Boolean(baseline.clock) !== Boolean(values['recorder-report'])) throw new Error('paired_recorder_report_required');
   if (JSON.stringify(fingerprints) !== JSON.stringify(baseline.fingerprints)) throw new Error('main_preservation_changed');
   let report;
   try {
-    report = { passed: true, ...summarizePassiveIdle(parseHistory(await history(), baseline.salt), baseline.cursor) };
+    const rows = parseHistory(await history(), baseline.salt);
+    const recorder = baseline.clock ? JSON.parse(await readFile(values['recorder-report'], 'utf8')) : undefined;
+    const anchor = recorder ? pairedIdleAnchor(rows, baseline, recorder) : undefined;
+    report = { passed: true, ...summarizePassiveIdle(rows, baseline.cursor, anchor) };
+    if (recorder) report.paired_recording_passed = recorder.passed === true;
   } catch (error) {
     report = { passed: false, failed_stage: /^[a-z_]+$/.test(error.message) ? error.message : 'history_unreadable' };
   }

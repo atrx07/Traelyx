@@ -5,6 +5,7 @@ import { resolve, relative, isAbsolute } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { mainPreservationFingerprint } from './android_qa_preservation.mjs';
 import { summarizeDevicePhase } from './performance_math.mjs';
+import { matchPassiveDevice } from './passive_idle.mjs';
 
 const execFile = promisify(callback);
 const qa = 'io.github.atrx07.traelyx.hardening';
@@ -21,7 +22,7 @@ async function main() {
   const options = {};
   for (let index = 2; index < process.argv.length; index += 2) {
     const key = process.argv[index];
-    if (!['--adb', '--serial', '--phase', '--checkpoint', '--output', '--recording-seconds'].includes(key) || !process.argv[index + 1]) {
+    if (!['--adb', '--serial', '--phase', '--checkpoint', '--output', '--recording-seconds', '--paired-checkpoint'].includes(key) || !process.argv[index + 1]) {
       throw new Error('invalid_arguments');
     }
     options[key.slice(2)] = process.argv[index + 1];
@@ -30,6 +31,9 @@ async function main() {
       ![...measurementPhases, 'collect'].includes(options.phase)) throw new Error('invalid_scope');
   if (options['recording-seconds'] !== undefined &&
       (options.phase !== 'recorder' || !['600', '1800'].includes(options['recording-seconds']))) throw new Error('invalid_recording_duration');
+  if (options['paired-checkpoint'] && (options.phase !== 'recorder' || options['recording-seconds'] !== '1800')) {
+    throw new Error('paired_run_requires_sustained_recorder');
+  }
   localArtifact(options.checkpoint);
   if (options.output) localArtifact(options.output);
   const adb = async (args, timeout = 20000) => (await execFile(options.adb, ['-s', options.serial, ...args],
@@ -42,6 +46,19 @@ async function main() {
     baseline = JSON.parse(await readFile(options.checkpoint, 'utf8'));
   } else {
     baseline = { contract_version: 1, phase: options.phase, fingerprints: await mainPreservationFingerprint(adb) };
+    if (options['paired-checkpoint']) {
+      const paired = JSON.parse(await readFile(localArtifact(options['paired-checkpoint']), 'utf8'));
+      const boot = (await adb(['shell', 'settings', 'get', 'global', 'boot_count'])).trim();
+      if (!paired.clock || !matchPassiveDevice(paired, options.serial, boot) ||
+          JSON.stringify(paired.fingerprints) !== JSON.stringify(baseline.fingerprints)) {
+        throw new Error('invalid_paired_idle_baseline');
+      }
+      const files = await adb(['shell', 'run-as', qa, 'ls', 'no_backup']);
+      if (/(?:^|\r?\n)performance-(?:progress|recorder-(?:result|checkpoint|journal))-v1\.json(?:\r?\n|$)/.test(files)) {
+        throw new Error('recorder_evidence_already_present');
+      }
+      baseline.paired_run_id = paired.salt;
+    }
     await writeFile(options.checkpoint, JSON.stringify(baseline), { flag: 'wx' });
     process.stdout.write(`Starting isolated profile QA ${options.phase}; main recorder/Guardian/preferences fingerprinted.\n`);
     if (options.phase === 'recorder' || options.phase === 'idle') {
@@ -59,12 +76,17 @@ async function main() {
       await adb(['shell', 'am', 'start', '-W', '-n',
         `${qa}/io.github.atrx07.traelyx.recorder.PerformanceControlActivity`,
         '-a', `io.github.atrx07.traelyx.PERFORMANCE_START${idleOnly ? '_IDLE' : ''}`,
-        ...(idleOnly ? [] : ['--ei', 'recording_seconds', options['recording-seconds'] ?? '600'])]);
+        ...(idleOnly ? [] : ['--ei', 'recording_seconds', options['recording-seconds'] ?? '600']),
+        ...(baseline.paired_run_id ? ['--es', 'paired_run_id', baseline.paired_run_id] : [])]);
       const deadline = Date.now() + 45000;
       while (Date.now() < deadline) {
         let state;
         try { state = JSON.parse(await adb(['shell', 'run-as', qa, 'cat', `no_backup/${progress}`])); }
         catch { state = {}; }
+        if (baseline.paired_run_id && state.paired_run_id !== baseline.paired_run_id) {
+          await new Promise(resolve => setTimeout(resolve, 500));
+          continue;
+        }
         if (state.stage === 'ready_to_unplug_and_lock') {
           process.stdout.write('Independent QA controller ready. Wait for Codex instructions, then unplug and manually lock. No instrumentation/ADB connection is required for the measurement.\n');
           return;
@@ -104,12 +126,14 @@ async function main() {
   if (report.contract_version !== 1 || report.phase !== baseline.phase || typeof report.passed !== 'boolean') {
     throw new Error('invalid_device_report');
   }
+  if (baseline.paired_run_id && report.paired_run_id !== baseline.paired_run_id) throw new Error('wrong_paired_recorder_report');
   if (JSON.stringify(baseline.fingerprints) !== JSON.stringify(await mainPreservationFingerprint(adb))) {
     throw new Error('main_preservation_changed');
   }
   report.main_recorder_guardian_preferences_preserved = true;
   if (report.passed && baseline.phase === 'recorder') {
-    report.summary = { idle: summarizeDevicePhase(report.instrumented_idle), recorder: summarizeDevicePhase(report.recorder) };
+    report.summary = { recorder: summarizeDevicePhase(report.recorder) };
+    if (!baseline.paired_run_id) report.summary.idle = summarizeDevicePhase(report.instrumented_idle);
   }
   if (report.passed && baseline.phase === 'idle') {
     report.summary = { idle: summarizeDevicePhase(report.instrumented_idle) };

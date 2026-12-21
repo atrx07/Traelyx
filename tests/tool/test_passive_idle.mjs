@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { historyCursor, parseHistory, summarizePassiveIdle } from '../../tool/passive_idle.mjs';
+import { historyCursor, pairedIdleAnchor, parseHistory, screenClockBracket, summarizePassiveIdle } from '../../tool/passive_idle.mjs';
 
 const salt = 'fixture';
 const initial = [
@@ -100,4 +100,48 @@ test('places a retroactive running-state transition on its elapsed timestamp', (
   const summary = summarizePassiveIdle(decode([...initial, ...events.slice(0, 2),
     [35_000, '033 event="power history update"'], ...events.slice(2)]), cursor);
   assert.equal(summary.observed_cpu_suspend_ms, 179_000);
+});
+
+const calibration = [...initial, [7000, '033 -screen']];
+const pairedBaseline = { salt, ...screenClockBracket(decode(initial), decode(calibration), 100_000, 100_400) };
+const finalized = {
+  contract_version: 1, phase: 'recorder', paired_run_id: salt, requested_recording_seconds: 1800,
+  recorder: { duration_ms: 1_807_000 }, finalized_elapsed_realtime_ms: 1_922_000,
+  passive_idle_handoff_elapsed_realtime_ms: 1_923_000,
+};
+const pairedEvents = [
+  [9000, '033 +screen'],
+  [21_000, '033 status=discharging plug=none -plugged'],
+  [23_000, '033 -screen'],
+  [1_842_000, '033 -running'],
+  [2_012_000, '033 +running'],
+  [2_023_000, '033 +screen'],
+  [2_024_000, '033 status=charging plug=usb +plugged'],
+];
+
+test('places paired idle after the latest possible recorder handoff using the rebased clock', () => {
+  const rows = decode([...calibration, ...pairedEvents], 8000);
+  const anchor = pairedIdleAnchor(rows, pairedBaseline, finalized);
+  assert.deepEqual(anchor, { earliest_handoff_ms: 1_837_600, latest_handoff_ms: 1_838_000, clock_bracket_ms: 400 });
+  const result = summarizePassiveIdle(rows, pairedBaseline.cursor, anchor);
+  assert.equal(result.anchor, 'recorder_finalization_handoff');
+  assert.equal(result.clock_bracket_ms, 400);
+  assert.equal(result.observed_cpu_suspend_ms, 170_000);
+});
+
+test('rejects missing or mismatched native handoff and an ambiguous calibration', () => {
+  const rows = decode([...calibration, ...pairedEvents]);
+  assert.throws(() => pairedIdleAnchor(rows, pairedBaseline, { ...finalized, paired_run_id: 'other' }), /invalid_paired_recording_handoff/);
+  assert.throws(() => pairedIdleAnchor(rows, pairedBaseline, { ...finalized, passive_idle_handoff_elapsed_realtime_ms: undefined }), /invalid_paired_recording_handoff/);
+  assert.throws(() => screenClockBracket(decode(initial), decode(calibration), 100_000, 106_000), /clock_bracket_too_wide/);
+  assert.throws(() => screenClockBracket(decode(initial), decode([...calibration, [7200, '033 -screen']]),
+    100_000, 100_400), /ambiguous_clock_screen_transition/);
+});
+
+test('rejects early wake or reconnect even if the earlier idle-only interval would pass', () => {
+  for (const text of ['033 +screen', '033 plug=usb status=charging +plugged']) {
+    const rows = decode([...calibration, ...pairedEvents.slice(0, 4), [2_000_000, text], ...pairedEvents.slice(4)]);
+    assert.throws(() => summarizePassiveIdle(rows, pairedBaseline.cursor, pairedIdleAnchor(rows, pairedBaseline, finalized)),
+      /screen_or_power_changed_before_idle_complete/);
+  }
 });

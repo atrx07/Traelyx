@@ -53,6 +53,9 @@ class PerformanceControlActivity : Activity() {
             }
             val start = Intent(this, PerformanceControlService::class.java).setAction(action)
             if (!idleOnly) start.putExtra(key, recordingSeconds)
+            intent.getStringExtra(PerformanceControlService.PAIRED_RUN_EXTRA)?.let {
+                start.putExtra(PerformanceControlService.PAIRED_RUN_EXTRA, it)
+            }
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(start) else startService(start)
             status.text = if (idleOnly) "Preparing idle diagnostic. Keep USB connected until Codex confirms readiness."
                 else "Preparing isolated QA recorder. Keep USB connected until Codex confirms readiness."
@@ -80,6 +83,7 @@ class PerformanceControlActivity : Activity() {
                 "Ready. When Codex confirms: unplug USB, press Power once to lock, then leave the phone unused for about $minutes minutes. A QA notification remains."
             }
             "complete" -> "QA finished. Reconnect USB for result verification."
+            "passive_idle_handoff" -> "Recording finalized. Leave the phone unplugged and locked until the full 35 minutes have passed."
             "failed" -> "QA stopped without a valid pass. Reconnect USB for inspection."
             else -> "Isolated QA status: $stage. Keep the phone unused while measuring."
         }

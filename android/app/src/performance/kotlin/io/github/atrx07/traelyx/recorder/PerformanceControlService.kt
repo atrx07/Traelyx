@@ -27,6 +27,7 @@ class PerformanceControlService : Service() {
     @Volatile private var running = false
     private var stage = "preflight"
     private var progressName = RECORDER_PROGRESS_NAME
+    private var progressRun: String? = null
     private var idleCpuLease: RecorderCpuLease? = null
     private val journal get() = File(noBackupFilesDir, JOURNAL_NAME)
     private val power get() = getSystemService(PowerManager::class.java)
@@ -50,7 +51,10 @@ class PerformanceControlService : Service() {
         val recordingSeconds = if (idleOnly) 0 else
             requireNotNull(intent).getIntExtra(RECORDING_SECONDS_EXTRA, DEFAULT_RECORDING_SECONDS)
         check(idleOnly || recordingSeconds == DEFAULT_RECORDING_SECONDS || recordingSeconds == SUSTAINED_RECORDING_SECONDS)
+        val pairedRun = intent?.getStringExtra(PAIRED_RUN_EXTRA)
+        check(pairedRun == null || (recordingSeconds == SUSTAINED_RECORDING_SECONDS && pairedRun.matches(PAIRED_RUN_ID)))
         progressName = if (idleOnly) IDLE_PROGRESS_NAME else RECORDER_PROGRESS_NAME
+        progressRun = pairedRun
         running = true
         if (Build.VERSION.SDK_INT >= 26) {
             getSystemService(NotificationManager::class.java).createNotificationChannel(
@@ -58,7 +62,7 @@ class PerformanceControlService : Service() {
         }
         notifyPhase(if (idleOnly) "Preparing idle diagnostic; keep USB connected"
             else "Preparing isolated recorder; keep USB connected", foreground = true)
-        Thread({ if (idleOnly) runIdleDiagnostic() else runMeasurement(recordingSeconds) },
+        Thread({ if (idleOnly) runIdleDiagnostic() else runMeasurement(recordingSeconds, pairedRun) },
             "traelyx-performance-qa").start()
         return START_NOT_STICKY
     }
@@ -91,8 +95,9 @@ class PerformanceControlService : Service() {
 
     private fun progress(name: String, elapsed: Long = 0) {
         stage = name
-        writeJson(progressName, JSONObject().put("contract_version", 1)
-            .put("stage", name).put("elapsed_seconds", elapsed))
+        val state = JSONObject().put("contract_version", 1).put("stage", name).put("elapsed_seconds", elapsed)
+        progressRun?.let { state.put("paired_run_id", it) }
+        writeJson(progressName, state)
     }
 
     private fun battery(): JSONObject {
@@ -252,7 +257,7 @@ class PerformanceControlService : Service() {
         }
     }
 
-    private fun runMeasurement(recordingSeconds: Int) {
+    private fun runMeasurement(recordingSeconds: Int, pairedRun: String?) {
         if (journal.exists()) {
             // Reopening the Activity after a killed process must preserve the owned run.
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -264,10 +269,11 @@ class PerformanceControlService : Service() {
             .put("build_mode", "profile_native_qa").put("phase", "recorder")
             .put("controller", "independent_monitor_no_cpu_lock_during_recording")
             .put("recorder_power_policy_version", RECORDER_POWER_POLICY_VERSION)
-            .put("idle_control", "CPU-awake observer; not deep-suspend device idle")
-            .put("phase_order", "recording_then_post_recording_instrumented_idle")
+            .put("idle_control", if (pairedRun == null) "CPU-awake observer; not deep-suspend device idle" else "passive Android battery history")
+            .put("phase_order", if (pairedRun == null) "recording_then_post_recording_instrumented_idle" else "recording_then_passive_idle")
             .put("requested_recording_seconds", recordingSeconds)
             .put("screen_timeout_ms", Settings.System.getInt(contentResolver, Settings.System.SCREEN_OFF_TIMEOUT, -1))
+        if (pairedRun != null) report.put("paired_run_id", pairedRun)
         var id: String? = null
         var passed = false
         try {
@@ -305,18 +311,22 @@ class PerformanceControlService : Service() {
                 .put("accelerometer_samples_added", after.persistedAccelerometerSampleCount - before.persistedAccelerometerSampleCount)
                 .put("gyroscope_samples_added", after.persistedGyroscopeSampleCount - before.persistedGyroscopeSampleCount)
             report.put("recorder", measured)
-            // Keep only the post-recording idle control awake; never mask the recorder's own CPU lease.
-            idleCpuLease = RecorderCpuLease(AndroidRecorderCpuLock(this, "Traelyx:QaIdleObserverV1"), SystemClock::elapsedRealtime)
+            // Protect finalization and local validation after the measured recording window.
+            val tag = if (pairedRun == null) "Traelyx:QaIdleObserverV1" else "Traelyx:QaFinalizationV1"
+            idleCpuLease = RecorderCpuLease(AndroidRecorderCpuLock(this, tag), SystemClock::elapsedRealtime)
             check(requireNotNull(idleCpuLease).start())
             RecorderService.requestStop(this)
             await("recorder_finalization", 30_000) { RecorderService.queryState(this).lifecycleState == RecorderLifecycleState.IDLE }
             check(!RecorderService.queryCpuLeaseHeld())
             check(finalizations.load(id) != null)
+            if (pairedRun != null) report.put("finalized_elapsed_realtime_ms", SystemClock.elapsedRealtime())
             writeJson("performance-recorder-checkpoint-v1.json", JSONObject(report.toString())
                 .put("passed", false).put("failed_stage", "idle_not_completed_after_finalization"))
-            SystemClock.sleep(5_000)
-            notifyPhase("Post-recording idle baseline: keep unplugged and locked")
-            report.put("instrumented_idle", observe("idle_baseline", IDLE_SECONDS))
+            if (pairedRun == null) {
+                SystemClock.sleep(5_000)
+                notifyPhase("Post-recording idle baseline: keep unplugged and locked")
+                report.put("instrumented_idle", observe("idle_baseline", IDLE_SECONDS))
+            }
             val store = AtomicFileTelemetryChunkStore(this)
             val catalog = store.scanMetadata(id)
             check(catalog.corruptChunkCount == 0 && catalog.orphanedWriteCount == 0 && catalog.orderingViolationCount == 0)
@@ -329,11 +339,20 @@ class PerformanceControlService : Service() {
                 check(window.getDouble("${channel}_observed_to_configured_rate") >= .90)
                 check(window.getDouble("${channel}_max_gap_ms") <= 1000.0)
             }
-            cleanup(id)
-            id = null
-            report.put("fixture_cleanup", true)
+            if (pairedRun == null) {
+                cleanup(id)
+                id = null
+                report.put("fixture_cleanup", true)
+            }
+            stage = "qa_lease_release"
             check(requireNotNull(idleCpuLease).release())
             idleCpuLease = null
+            if (pairedRun != null) {
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                report.put("passive_idle_handoff_elapsed_realtime_ms", SystemClock.elapsedRealtime())
+                stage = "recording_screen_on"
+                check(measured.getBoolean("screen_off_verified"))
+            }
             passed = true
         } catch (_: Throwable) {
             report.put("failed_stage", stage)
@@ -347,7 +366,11 @@ class PerformanceControlService : Service() {
             }
             report.put("passed", passed)
             writeJson("performance-recorder-result-v1.json", report)
-            progress(if (passed) "complete" else "failed")
+            progress(when {
+                report.has("passive_idle_handoff_elapsed_realtime_ms") -> "passive_idle_handoff"
+                passed -> "complete"
+                else -> "failed"
+            })
             stopForeground(STOP_FOREGROUND_REMOVE)
             running = false
             stopSelf()
@@ -431,6 +454,7 @@ class PerformanceControlService : Service() {
         const val START_IDLE = "io.github.atrx07.traelyx.PERFORMANCE_START_IDLE"
         const val CANCEL = "io.github.atrx07.traelyx.PERFORMANCE_CANCEL"
         const val RECORDING_SECONDS_EXTRA = "recording_seconds"
+        const val PAIRED_RUN_EXTRA = "paired_run_id"
         const val VIEW_IDLE_EXTRA = "view_idle"
         const val JOURNAL_NAME = "performance-recorder-journal-v1.json"
         const val RECORDER_PROGRESS_NAME = "performance-progress-v1.json"
@@ -438,6 +462,7 @@ class PerformanceControlService : Service() {
         const val DEFAULT_RECORDING_SECONDS = 600
         const val SUSTAINED_RECORDING_SECONDS = 1800
         private const val IDLE_SECONDS = 180
+        private val PAIRED_RUN_ID = Regex("[0-9a-f]{32}")
         private const val QA_PACKAGE = "io.github.atrx07.traelyx.hardening"
         private const val CHANNEL = "isolated_performance_qa_v1"
         private const val NOTICE = 7302

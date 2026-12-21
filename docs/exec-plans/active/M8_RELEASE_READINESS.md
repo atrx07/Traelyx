@@ -193,3 +193,33 @@ battery level at both endpoints was 39%. Ordinary app fingerprints matched.
 For a future paired rehearsal, preserve recorder finalization and anchor the
 passive idle window after it so the QA observer's wake lock stays out of the
 idle control.
+
+### Paired sustained recording and passive idle
+
+While USB is connected, run `tool/passive_idle.mjs --phase prepare-paired`
+with the scoped ADB arguments and a fresh local checkpoint. It brackets one
+screen-off transition in Android's battery history between two readings of the
+device's suspend-inclusive boot clock. The phone wakes again after calibration.
+Calibration rejects ambiguous transitions and brackets wider than five seconds.
+
+Arm `tool/performance_device.mjs --phase recorder --recording-seconds 1800`
+with `--paired-checkpoint` pointing to that calibration and a separate recorder
+`--checkpoint`. The recorder's own lease covers the recording. The isolated
+controller persists a checkpoint after verified finalization, then validates
+the owned fixture. It releases the short QA finalization lease, stops its
+foreground notification, and records the passive handoff time. The controller
+retains its QA-owned raw fixture for private verification and scoped cleanup.
+
+After the full 35-minute handoff, collect the recorder report first. Then run
+`tool/passive_idle.mjs --phase collect` with the calibration checkpoint and
+`--recorder-report` pointing to that local recorder output. The two reports
+must match the same run ID. Battery history measures a 180-second idle window
+starting ten seconds after the latest possible handoff. A recording error,
+interrupted screen-off period, uncertain handoff, or early recharge keeps the
+paired release check open. Keep raw evidence and device identifiers out of Git.
+
+The isolated QA APK
+`39ceeb418e8061fb754bf7abd185c887537c0e3ae810809d1c196cd65e2a47dc`
+built with development signing. Profile lint, Android test compilation, 38
+native recorder tests, 26 host tests, and repository validation passed. The
+physical calibration and paired run require the connected Tecno.

@@ -99,11 +99,11 @@ The two reruns finalized with about 101 Hz motion and zero GNSS fixes. Android
 terminated the isolated QA process during idle on both attempts. The standalone
 idle test confirmed forced QA wake-lock removal and 217 seconds of CPU suspend.
 The passive method passed a separate 180-second Tecno trial with 140.368
-seconds suspended. Anchor passive idle after recorder finalization for a paired
-rehearsal. Record a measured optimization or efficiency acceptance rationale
-and resolve the strict protocol before lifting the release hold. Preserve
-recorder-owned CPU wakefulness, raw samples and quality flags across any
-optimization.
+seconds suspended. The paired QA controller and passive clock calibration pass
+host validation. Calibrate and use them on the Tecno for the next paired run.
+Record a measured optimization or efficiency acceptance rationale and resolve
+the strict protocol before lifting the release hold. Preserve recorder-owned
+CPU wakefulness, raw samples and quality flags across any optimization.
 
 ## Deferred M7 acceptance / future ordinary trip
 
