@@ -159,3 +159,37 @@ recorded no new process termination. The standalone run confirmed a gap in
 the idle observer, and ordinary app fingerprints matched. Validate an idle
 method that accounts for suspend before repeating the long recording. See the
 [sanitized power correlation](../../reference/M8_RELEASE_READINESS_V1.md).
+
+### Passive idle measurement
+
+The passive operator `tool/passive_idle.mjs` reads Android's BatteryStats
+history over USB before and after the observation. It starts no application
+service or wake lock and issues no commands while the phone is unplugged. The
+maintainer unplugs, locks the screen, leaves it unused for four minutes, and
+reconnects. The tool measures a fixed 180 seconds after a 10-second settle,
+using recorded screen, charging, and CPU transitions. CPU suspend is counted
+inside the elapsed window. The ordinary app's preservation fingerprints must
+match on collection.
+
+Run `--phase prepare` with `--adb`, `--serial`, and a fresh `--checkpoint`
+under `.dart_tool/` while the Tecno is plugged in. After reconnect, use
+`--phase collect` with the same checkpoint and a fresh `--output` under
+`.dart_tool/`. The checkpoint pins the same device and boot and a hashed
+history cursor. The operator rejects a missing or ambiguous cursor, a history
+reset, unknown CPU state, and a screen wake or charging before the window ends.
+It keeps the raw Android history in memory and saves only a small checkpoint
+and aggregate report. The battery values are rounded, last-reported levels.
+
+This control measures natural device idle, including CPU suspend. A successful
+short trial validates the method on this Tecno. The paired release check and
+recorder battery attribution remain open.
+
+Host validation passed 23 operator and performance tests, including Windows
+ADB line endings, historical power-state conflicts, and retroactively recorded
+suspend transitions. The Tecno trial passed after the unplugged handoff.
+Battery history covered all 180 seconds screen-off and unplugged, including
+140.368 seconds suspended and 39.632 seconds awake. The last reported rounded
+battery level at both endpoints was 39%. Ordinary app fingerprints matched.
+For a future paired rehearsal, preserve recorder finalization and anchor the
+passive idle window after it so the QA observer's wake lock stays out of the
+idle control.

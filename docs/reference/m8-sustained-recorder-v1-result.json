@@ -159,5 +159,15 @@
     },
     "ordinary_recorder_guardian_preferences_match": true
   },
-  "release_disposition": "Three attempts supply sustained recording evidence. Strict continuously screen-off and complete unplugged idle checks remain open. The CPU observations used different delivered motion rates and GNSS conditions. No recorder optimization or efficiency acceptance asserted."
+  "passive_idle_validation": {
+    "status": "passed_standalone_natural_idle",
+    "settle_seconds": 10,
+    "elapsed_idle_window_seconds": 180,
+    "observed_cpu_suspend_seconds": 140.368,
+    "observed_cpu_awake_seconds": 39.632,
+    "unplugged_screen_off_through_window": true,
+    "last_reported_battery_levels_percent": [39, 39],
+    "ordinary_recorder_guardian_preferences_match": true
+  },
+  "release_disposition": "Three attempts supply sustained recording evidence and the standalone passive idle method passed. Strict continuously screen-off recording and paired unplugged idle acceptance remain open. The CPU observations used different delivered motion rates and GNSS conditions. No recorder optimization or efficiency acceptance asserted."
 }

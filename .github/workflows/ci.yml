@@ -302,7 +302,7 @@ jobs:
 
       - name: Verify bounded recorder hardening operator
         run: |
-          node --test tests/tool/test_recorder_hardening.mjs tests/tool/test_performance_math.mjs
+          node --test tests/tool/test_recorder_hardening.mjs tests/tool/test_performance_math.mjs tests/tool/test_passive_idle.mjs
           python -W error::ResourceWarning -m unittest tests.tool.test_inventory_apk
           python -W error::ResourceWarning -m unittest tests.tool.test_android_privacy
 

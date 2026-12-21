@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { historyCursor, parseHistory, summarizePassiveIdle } from '../../tool/passive_idle.mjs';
+
+const salt = 'fixture';
+const initial = [
+  [0, 'RESET:TIME: 2026-12-21-12-00-00'],
+  [1, '033 status=charging plug=usb +running +screen +plugged'],
+  ...Array.from({ length: 11 }, (_, index) => [1000 + index * 500, `033 event="example-${index}"`]),
+];
+const events = [
+  [21_000, '033 status=discharging plug=none -plugged'],
+  [23_000, '033 -screen'],
+  [34_000, '033 -running'],
+  [214_000, '033 +running'],
+  [218_000, '033 +screen'],
+  [220_000, '033 status=charging plug=usb +plugged'],
+];
+
+function decode(records, rebase = 0) {
+  return parseHistory(records.map(([time, body]) => `  +${time + rebase}ms (4) ${body}`).join('\n'), salt);
+}
+
+const cursor = historyCursor(decode(initial));
+
+test('reconstructs the 180-second screen-off window across CPU suspend', () => {
+  const summary = summarizePassiveIdle(decode([...initial, ...events]), cursor);
+  assert.equal(summary.observed_cpu_suspend_ms, 179_000);
+  assert.equal(summary.observed_cpu_awake_ms, 1000);
+  assert.deepEqual(summary.battery_level_percent_before_window_endpoints, [33, 33]);
+  assert.equal(summary.unplugged_screen_off_through_window, true);
+});
+
+test('anchors the same sequence after history rebases and coalesces its mutable tail', () => {
+  const truncated = initial.slice(1, -2);
+  const summary = summarizePassiveIdle(decode([...truncated, ...events], 8000), cursor);
+  assert.equal(summary.observed_cpu_suspend_ms, 179_000);
+});
+
+test('charges or screen wake before the end invalidate the measurement', () => {
+  for (const interruption of ['033 +screen', '033 +screen_doze', '033 status=charging plug=ac +plugged']) {
+    assert.throws(() => summarizePassiveIdle(decode([...initial, ...events.slice(0, 3),
+      [100_000, interruption], ...events.slice(3)]), cursor), /screen_or_power_changed_before_idle_complete/);
+  }
+});
+
+test('does not count keywords inside quoted app or wake-lock labels as power events', () => {
+  const summary = summarizePassiveIdle(decode([...initial, ...events.slice(0, 3),
+    [100_000, '033 event="private +screen +plugged status=charging +running"'], ...events.slice(3)]), cursor);
+  assert.equal(summary.observed_cpu_suspend_ms, 179_000);
+  assert.ok(!JSON.stringify(summary).includes('private'));
+});
+
+test('rejects a missing checkpoint match, history reset and missing reconnect', () => {
+  assert.throws(() => summarizePassiveIdle(decode(events), cursor), /history_cursor_lost_or_ambiguous/);
+  assert.throws(() => summarizePassiveIdle(decode([...initial, [20_000, 'START'], ...events]), cursor), /history_discontinuity/);
+  assert.throws(() => summarizePassiveIdle(decode([...initial, ...events.slice(0, 5)]), cursor), /missing_completed_idle_window/);
+});
+
+test('uses battery state from before a charging event on the exact endpoint', () => {
+  const powerAtEnd = [...events.slice(0, 3), [200_000, '032 +running'],
+    [213_000, '034 status=charging plug=ac +plugged +screen']];
+  const summary = summarizePassiveIdle(decode([...initial, ...powerAtEnd]), cursor);
+  assert.deepEqual(summary.battery_level_percent_before_window_endpoints, [33, 32]);
+  assert.equal(summary.observed_cpu_suspend_ms, 166_000);
+});
+
+test('rejects an idle window with no known CPU state', () => {
+  const withoutCpuTransitions = initial.map(([time, body]) => [time, body.replace(' +running', '')]);
+  assert.throws(() => summarizePassiveIdle(decode([...withoutCpuTransitions, ...events.slice(0, 2),
+    ...events.slice(3)]), historyCursor(decode(withoutCpuTransitions))), /unknown_cpu_state/);
+});
+
+test('handles mixed-unit history offsets and counts only the part of a suspend inside the window', () => {
+  const example = [
+    '  +20s (8) 033 status=discharging plug=none -plugged',
+    '  +21s018ms (3) 033 -screen',
+    '  +30s876ms (2) 033 -running',
+    '  +47s700ms (4) 033 +running',
+    '  +58s407ms (2) 033 -running',
+    '  +4m35s453ms (4) 033 +running +screen',
+    '  +4m39s121ms (6) 033 status=charging plug=usb +plugged',
+  ];
+  const prior = initial.map(([time, body]) => `  +${time}ms (4) ${body}`);
+  const summary = summarizePassiveIdle(parseHistory([...prior, ...example].join('\r\n'), salt), cursor);
+  assert.equal(summary.observed_cpu_suspend_ms, 169_293);
+  assert.equal(summary.observed_cpu_awake_ms, 10_707);
+});
+
+test('requires consistent power tokens in the measured cycle while tolerating older conflicts', () => {
+  const prior = [initial[0], [1, '033 plug=none +plugged'],
+    [2, '033 status=charging plug=usb +running +screen +plugged'], ...initial.slice(2)];
+  const localCursor = historyCursor(decode(prior));
+  assert.equal(summarizePassiveIdle(decode([...prior, ...events]), localCursor).observed_cpu_suspend_ms, 179_000);
+  assert.throws(() => summarizePassiveIdle(decode([...prior, ...events.slice(0, 3),
+    [100_000, '033 plug=none +plugged'], ...events.slice(3)]), localCursor), /inconsistent_power_history/);
+});
+
+test('places a retroactive running-state transition on its elapsed timestamp', () => {
+  const summary = summarizePassiveIdle(decode([...initial, ...events.slice(0, 2),
+    [35_000, '033 event="power history update"'], ...events.slice(2)]), cursor);
+  assert.equal(summary.observed_cpu_suspend_ms, 179_000);
+});

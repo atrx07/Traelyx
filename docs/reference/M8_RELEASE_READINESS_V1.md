@@ -158,3 +158,11 @@ runs' SIGKILLs remain unexplained. Ordinary app fingerprints matched. The
 standalone observation leaves paired battery and idle acceptance open.
 [Android clock semantics](https://developer.android.com/reference/android/os/SystemClock),
 [AOSP battery-history CPU tracking](https://android.googlesource.com/platform/frameworks/base/%2B/d0db6f0/core/java/com/android/internal/os/BatteryStatsImpl.java).
+
+The [passive idle operator](../../tool/passive_idle.mjs) passed a separate
+four-minute Tecno trial without an app observer. Reconstructed battery history
+covered the fixed 180-second unplugged, screen-off measurement window after
+the settle period. It accounted for 140.368 seconds suspended and 39.632
+seconds awake. The last reported battery level at both endpoints was 39%.
+Battery level resolution limits what can be inferred about drain. Ordinary
+app fingerprints matched and the paired release gate remains open.

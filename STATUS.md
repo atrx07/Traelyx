@@ -94,6 +94,8 @@ recording checkpoint and counted four screen-on probes. The strict protocol
 and carried acceptance remain open. A separate idle-only diagnostic had a
 217-second CPU suspend after PowerManager forcibly removed the QA wake lock.
 The removal policy and the earlier process terminations remain unexplained.
+A natural-idle trial passed a separate 180-second unplugged, screen-off window
+with 140.368 seconds of CPU suspend. The paired release measurement remains open.
 The maintainer selected [Apache-2.0](LICENSE) for Traelyx source. Publication
 remains held pending release checks and separate authorization.
 An invited [diagnostics email pilot](docs/reference/DIAGNOSTICS_EMAIL_PILOT_V1.md)
