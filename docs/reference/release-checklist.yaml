@@ -48,6 +48,7 @@ checks:
     - recorder_optimization_or_efficiency_acceptance_rationale_recorded
   publish:
     - sha256_checksums
+    - project_license_and_applicable_third_party_notices
     - release_notes
     - known_issues
     - scoring_model_version_changes_noted

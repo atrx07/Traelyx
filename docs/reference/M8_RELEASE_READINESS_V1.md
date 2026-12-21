@@ -35,12 +35,13 @@ values printed. The local reports and release notes draft are under ignored
 |---|---|
 | Source, formatting, analysis, tests, fixtures and repository contracts | Passed on the exact signed candidate source. Planned tag target matches the build provenance. |
 | Release build and signature | Passed for three local APKs. |
-| Install, upgrade and locked-screen smoke | Passed for API 37 x86-64 with 16 KiB pages in M8.8 and M8.9. The ARM APKs have package evidence only. |
+| Install, upgrade and locked-screen smoke | Passed for API 37 x86-64 with 16 KiB pages in M8.8 and M8.9. Signed ARM64 offline install and upgrade passed with emulator translation. ARMv7 has package evidence only. |
 | Database migration and history | M8.4 host migration/retry rehearsal passed. M8.9 preserved the 80-chunk archive byte for byte and saved a new trip on the current schema. |
 | Backup, transfer and permissions | Packaged audit passed for all three candidate APK hashes. OEM execution remains outside the audit. |
 | Cloud authorization and payload | No Supabase source changed since the M8.3 audit. M8.5 changed provider failure text and settings feedback. No request contract or live provider acceptance change. |
 | Artifact credentials | Common secret-pattern and forbidden filename scan passed on the actual signed candidates. |
 | Private reporting | GitHub private vulnerability reporting is enabled and verified through the repository API. The [security policy](../../SECURITY.md) links to the private form. |
+| Open-source licensing | The maintainer selected [Apache-2.0](../../LICENSE) for Traelyx source. A copy of the project license and the notice payloads found in all three signed APKs are staged locally. The signed candidate predates the license commit. Verify the final source package and remaining third-party obligations before release. |
 | APK and model size | All APK byte sizes match M8.7. No bundled model artifacts. Arm64 is under the provisional size budget. |
 | Critical regression and recorder cost | Candidate source suites and signed emulator smoke passed. Completed a 30-minute unplugged recorder window. The strict screen-off and idle criteria remain open. |
 | Checksums, notes and known limits | Checksums reverified. Local release notes drafted with device limits and version-1 scoring. Publication stays separate. |
@@ -49,6 +50,29 @@ The physical and scientific acceptance gates in the [M7 handoff](M7_HANDOFF_V1.m
 remain open. Unaccepted inference stays disabled. Before publishing, explicitly
 resolve the carried M6.8/M7 scope and applicable physical/OEM release limits.
 Signed emulator checks do not settle those gates. No release or tag was created.
+
+## Signed ARM64 emulator smoke
+
+A fresh Pixel 10 API 37 emulator used 16 KiB pages and Android's
+`libndk_translation.so` ARM64 bridge on an x86-64 system image. The exact M8.7
+and M8.9 signed `arm64-v8a` APKs installed with `--abi arm64-v8a`. Android
+reported `primaryCpuAbi=arm64-v8a`, and each installed APK matched its local
+signed hash. The predecessor (2001) launched offline, completed Android
+permission setup and saved a synthetic drive. An in-place update to 2002
+preserved app UID, first-install time and permission grants. It retained the
+original History entry and re-exported its 23-chunk `.tripdebug` byte for
+byte. A second offline synthetic drive saved on 2002. Both completed drives
+appeared in History.
+
+| Version code | Signed APK SHA-256 |
+|---|---|
+| 2001 | `3387ddae9072ad995af9d7682b99e9db53e2e4ddc1098028583b2310525ef5e5` |
+| 2002 | `8add76077b008b4eaf1abbc1348206658a151c67aed030dd26d10b6fa40c7372` |
+
+This checks installation, app execution and local data continuity under
+translation. Native ARM execution, ARMv7 execution, physical sensors, battery
+and OEM background behavior still require separate evidence. The synthetic
+archives are local and excluded from Git.
 
 ## Sustained recorder observation
 

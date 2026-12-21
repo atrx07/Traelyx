@@ -27,6 +27,13 @@ Contributions to Traelyx should preserve originality, local-first operation, pri
 
 Do not submit copied competitor UI, proprietary assets, reverse-engineered scoring logic, or text copied from commercial products.
 
+## Contribution license
+
+Code intentionally submitted for inclusion in Traelyx is contributed under
+[Apache License 2.0](LICENSE) by default, as described in section 5.
+Submit only material you have permission to contribute and preserve applicable
+third-party notices.
+
 ## Safety
 
 Do not add features that reward dangerous speed, public-road racing, evasion, or risk escalation. High-risk telemetry can be measured and analyzed without becoming a competitive objective.

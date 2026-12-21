@@ -2,19 +2,20 @@
 
 ## When to read
 
-Read before first public repository release, importing external code/assets/models, or choosing a license.
+Read before public release, importing external code/assets/models, or changing the project license.
 
 ## 1. Intent
 
 Traelyx is intended to remain open source during the current project phase and distributed through GitHub Releases.
 
-## 2. License selection
+## 2. Project license
 
-A final repository license has **not** been chosen by this governance pack. The maintainer should deliberately choose one before public launch.
+The maintainer selected [Apache License 2.0](../../LICENSE) for Traelyx's
+original source code. Distribute the license text with source and binary
+releases and preserve applicable third-party license and attribution notices.
+See [CONTRIBUTING.md](../../CONTRIBUTING.md) for contribution terms.
 
-Candidate permissive licenses such as Apache-2.0 or MIT may fit the project's goals, but patent clauses, dependency licenses, model licenses, branding, and contribution expectations should be reviewed before deciding.
-
-Do not let an agent silently select/change the project's license.
+A change to the project license requires a maintainer decision.
 
 ## 3. External code
 
@@ -29,4 +30,5 @@ Model/data licenses can differ from app code license. Track separately in manife
 
 ## 5. Branding
 
-Open-source code does not automatically grant rights to future project trademarks/logo if the maintainer later adopts a separate trademark policy. Decide explicitly before major adoption.
+Traelyx names and marks are subject to the trademark terms in Apache License
+2.0 section 6.

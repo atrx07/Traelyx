@@ -20,15 +20,26 @@ recording policy, delivered samples and all quality flags.
 
 - [x] Verify candidate APKs, source CI, permissions, checksums, size and secret scan.
 - [x] Enable and verify private reporting with maintainer approval and update the security policy.
+- [x] Run an offline install and upgrade smoke test with the signed ARM64 APKs under emulator translation.
 - [x] Quantify monitor overhead, recorder CPU and delivered sensor rates.
 - [ ] Measure a longer unplugged screen-off recording and assess battery, thermal and continuity evidence.
 - [ ] Prepare local release materials and resolve or identify open acceptance gates.
 - [ ] Report actual readiness and stop at the publication hold.
 
-M8.8 and M8.9 prove the tested emulator paths. Physical ARM, OEM and vehicle
+M8.8 and M8.9 prove the tested x86-64 emulator paths. The translated ARM64
+smoke test verified the signed build 2001 to 2002 upgrade and preserved a
+synthetic trip byte for byte. Physical ARM, OEM and vehicle
 acceptance, signed-in provider operation and deferred model/Guardian gates
 require separate evidence or an explicit release-scope disposition. Keep these
 distinctions in the release readiness report.
+
+The maintainer selected [Apache-2.0](../../../LICENSE) for Traelyx source. The
+current signed candidate predates that decision. Verify the license and
+applicable third-party notices in the final source and distribution materials
+as required by the [open-source policy](../../governance/OPEN_SOURCE_POLICY.md).
+The ignored `.dart_tool/m8-release-readiness/release-license-materials/`
+contains the canonical project license and the identical notice payloads found
+in all three signed APKs.
 
 ## Checkpoint
 
@@ -91,5 +102,8 @@ validation passed. A device smoke test used an empty temporary QA journal
 sentinel and confirmed a start request left the existing report byte-identical
 and started no recorder. The collector also recovered an isolated synthetic
 checkpoint as incomplete and reverified ordinary app fingerprints. The
-temporary sentinel and checkpoint were removed. A full 35-minute run on the
-new QA build remains unverified.
+temporary sentinel and checkpoint were removed. A fresh run reached
+`ready_to_unplug_and_lock` on this QA build. Collect after the maintainer
+reconnects using the ignored
+`.dart_tool/m8-release-readiness/recorder-before-checkpoint-run.json` checkpoint.
+The full 35-minute run remains unverified.

@@ -42,7 +42,8 @@ jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
    `docs/exec-plans/active/M8_CLEAN_INSTALL.md`. The signed x86_64 APK installed on
    a fresh API 37 emulator with 16 KiB pages. Offline accountless setup, Android
    permissions, screen-off recording, save and reopen after cold relaunch passed.
-   Physical ARM device acceptance remains untested.
+   The exact signed ARM64 builds also passed the offline install and upgrade
+   smoke test under translation. Physical ARM device acceptance remains untested.
    M8.7 is complete in
    `docs/exec-plans/active/M8_SIGNED_APK_BUILD.md`: three clean-source local ABI
    APKs pass pinned v2/v3 signatures, checksums, payload/alignment checks and all
@@ -83,6 +84,8 @@ jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
 3. GitHub private vulnerability reporting is enabled and verified.
    `SECURITY.md` directs researchers to the private report form. The actual
    candidate APKs passed the packaged backup and transfer checks.
+4. Verify that the final source and distribution materials include the
+   maintainer-selected Apache-2.0 license and applicable third-party notices.
 
 ## Pre-release recorder profiling follow-up
 

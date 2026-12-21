@@ -83,12 +83,16 @@ remain untested. No runtime or schema change. M8.10 readiness checks are active
 in `docs/exec-plans/active/M8_RELEASE_READINESS.md`. Actual candidate signatures,
 checksums, APK size and packaged privacy rechecks passed. GitHub private
 vulnerability reporting is enabled and verified, with instructions in
-`SECURITY.md`. A 30-minute unplugged Tecno recording completed, with 3,325
-verified chunks and about 40% of one CPU core. The rerun finalized 1,834 intact
-chunks before Android terminated the isolated QA process during idle. Motion
+`SECURITY.md`. The signed ARM64 APKs passed offline install, recording and
+in-place upgrade under emulator translation, preserving the first trip archive
+byte for byte. Native ARM execution remains untested. A 30-minute unplugged
+Tecno recording completed with 3,325 verified chunks and about 40% of one CPU
+core. The rerun finalized 1,834 intact chunks before Android terminated the
+isolated QA process during idle. Motion
 rates and GNSS availability differed. The strict protocol and carried acceptance
 remain open.
-Publication remains held pending separate authorization and release gates.
+The maintainer selected [Apache-2.0](LICENSE) for Traelyx source. Publication
+remains held pending release checks and separate authorization.
 See `docs/reference/M7_HANDOFF_V1.md` and `M7_WRAPUP_HANDOFF.md` in active plans.
 
 Maintainer-authorized sequencing exception (2026-11-11): M7.1 and subsequently M7.2 development may

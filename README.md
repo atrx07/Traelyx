@@ -34,7 +34,8 @@ offline on a fresh API 37 x86_64 emulator with 16 KiB pages. M8.9's
 original trip and settings and saved a new trip on that emulator. All four
 [source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/50512854737)
 passed for `426cc3c`. M8.10 [release readiness](docs/reference/M8_RELEASE_READINESS_V1.md)
-checks are active. Distribution remains held. See the
+checks are active. Signed ARM64 install and upgrade passed under emulator
+translation. Distribution remains held. See the
 [performance baseline](docs/reference/PERFORMANCE_BASELINE_V1.md).
 Wrap-up passes 42 affected host tests and
 all four [source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/44090880412) for
@@ -224,3 +225,9 @@ dart run tool/report_apk_size.dart
 ```
 
 Read `AGENTS.md`, `docs/index.md`, and the active execution plan before making non-trivial changes.
+
+## License
+
+Traelyx's original source code is licensed under [Apache License 2.0](LICENSE).
+Third-party components and datasets retain their own license terms.
+See the [contribution guide](CONTRIBUTING.md) for submitting changes.
