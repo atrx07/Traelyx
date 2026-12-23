@@ -124,6 +124,12 @@ raw samples and quality flags across any optimization.
 
 ## M7 acceptance / future ordinary trip
 
+Check the [December public dataset review](docs/reference/EVENTNET_PUBLIC_SEARCH_2026-12-23.md)
+before reopening a source. For Q-Brake, first verify the driver-to-trip mapping,
+phone sensor quality and whether reviewers independently verified normal and
+strong-braking intervals. For BATON, the missing evidence includes reviewed
+severity and continuous ordinary-driving exposure.
+
 Follow `docs/reference/M7_FUTURE_ROUTINE_TRIP_V1.md` when the maintainer is ready.
 One phone is sufficient; both mounted phones can supply per-device diagnostics.
 No camera or staged maneuvers are required. Export each available private

@@ -4,7 +4,7 @@
 **Owner:** agent/maintainer
 **Milestone:** M7
 **Started:** 2026-11-16
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-23
 
 ## Goal / authorization
 
@@ -25,6 +25,19 @@ The local registry validated all three entries. All 43 targeted host tests
 passed for the registry, private-export intake and mobile export harness.
 These checks used existing test fixtures and did not re-evaluate the rejected
 candidate or add physical-device evidence.
+
+**Public dataset search (2026-12-23)**
+
+The maintainer requested another search for a public corpus to unblock M7.4.
+The review checked permissions, driver separation, native input quality and
+independent review of ordinary driving and severe events using public
+documentation, file listings and schemas.
+
+The [public dataset review](../../reference/EVENTNET_PUBLIC_SEARCH_2026-12-23.md)
+found partial matches for braking references, driver separation and phone
+telemetry. None qualified for a new experiment. M7.4 needs driver groups,
+compatible measurements and independent review of the same driving intervals.
+Registry validation, repository contracts and local reference checks passed.
 
 **Prior sequencing (2026-11-17):** the maintainer authorized wrapping
 feasible M7 work and moving to M8 hardening, with main distribution explicitly
