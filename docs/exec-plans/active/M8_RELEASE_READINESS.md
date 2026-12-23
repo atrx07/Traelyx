@@ -22,6 +22,7 @@ recording policy, delivered samples and all quality flags.
 - [x] Enable and verify private reporting with maintainer approval and update the security policy.
 - [x] Run an offline install and upgrade smoke test with the signed ARM64 APKs under emulator translation.
 - [x] Rehearse switching to the signed ARM64 candidate and restoring synthetic history into the development APK on an offline emulator.
+- [x] Run an offline clean install and screen-off recording with the exact signed ARM64 candidate on the Tecno, then restore the development app and its trip history.
 - [x] Quantify monitor overhead, recorder CPU and delivered sensor rates.
 - [x] Measure a longer unplugged screen-off recording and assess battery, thermal and continuity evidence.
 - [x] Record the measured recorder optimization decision for a limited v0.1 preview.
@@ -31,10 +32,10 @@ recording policy, delivered samples and all quality flags.
 
 M8.8 and M8.9 prove the tested x86-64 emulator paths. The translated ARM64
 smoke test verified the signed build 2001 to 2002 upgrade and preserved a
-synthetic trip byte for byte. Physical ARM, OEM and vehicle
-acceptance, signed-in provider operation and deferred model/Guardian gates
-require separate evidence or an explicit release-scope disposition. Keep these
-distinctions in the release readiness report.
+synthetic trip byte for byte. The Tecno test adds native ARM64 clean-install
+and recorder evidence. Native signed upgrades, ARMv7 runtime, broader OEM and
+vehicle acceptance, signed-in provider operation and deferred model and Guardian
+gates require separate evidence or an explicit release-scope disposition.
 
 The maintainer selected [Apache-2.0](../../../LICENSE) for Traelyx source. A
 clean rebuild and re-sign from `9c07cbb` produced the same APK bytes as the M8.9
@@ -50,8 +51,7 @@ signing, inventory, privacy, and pilot tests.
 The exact staged ARM64 candidate passed a fresh install, accountless launch,
 screen-off recording, export, and cold History relaunch on a disposable offline
 16 KiB emulator under translation. The exported synthetic trip had 42 valid
-chunks. Native signed ARM remains open while the existing Tecno development
-app holds ordinary user data under a different signing certificate.
+chunks. The Tecno test below covers native ARM64 clean-install execution.
 
 ### Emulator history restore rehearsal
 
@@ -68,8 +68,28 @@ write-ahead log.
 The [Windows archive transfer procedure](../../reference/KNOWN_TOOLING_ISSUES.md#windows-adb-changes-binary-archive-bytes-sent-through-shell-stdin)
 verified the transfer in the emulator before extraction. This rehearsal covers
 local trip data. Android-held authentication and keys are outside its scope.
-The Tecno test still requires approval for a temporary uninstall and a fresh
-check of its local backup.
+
+### Native signed ARM64 and Tecno history restore
+
+The maintainer authorized a temporary development-app uninstall. Immediately
+before removal, the verified encrypted backup matched the on-device SQLite
+database and raw files, and the saved development APK matched the installed
+APK. An inactive installation in a secondary Android profile had no local
+files. The release test installed in the owner profile.
+
+The exact signed ARM64 APK, version code 2002, passed a clean install on the
+Tecno LH8n running Android 14 with 4 KiB pages. The installed APK matched its
+signed hash and ran natively as `arm64-v8a`. The app opened offline with
+empty History and completed the location and notification permission prompts.
+The foreground recorder was active at all seven checks during the 36.893-second
+screen-off interval. The stationary test trip reopened after a cold launch.
+
+The development APK was reinstalled and the database and recorder file hashes
+matched the pre-test backup before launch. The original recording permissions
+and inactive secondary-profile installation were restored. History and a saved
+trip reopened, and all original raw files still matched after relaunch. The
+test covers one phone and a clean install. Signed upgrade evidence remains the
+separate emulator run.
 
 ## Pre-publication diagnostics pilot
 

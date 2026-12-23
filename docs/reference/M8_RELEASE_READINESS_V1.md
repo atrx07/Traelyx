@@ -42,7 +42,7 @@ version in the proposed tag source.
 |---|---|
 | Source, formatting, analysis, tests, fixtures and repository contracts | All four [licensed candidate source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/50843315980) passed. All 28 host recorder tests and 54 local signing, privacy, inventory, and pilot tests passed. |
 | Release build and signature | Passed for three local APKs. |
-| Install, upgrade and locked-screen smoke | Passed for API 37 x86-64 with 16 KiB pages in M8.8 and M8.9. The exact signed ARM64 candidate passed a fresh offline install, screen-off recording, and cold-relaunch History on a 16 KiB emulator under translation. Its signed upgrade also passed under translation. ARMv7 has package evidence only. |
+| Install, upgrade and locked-screen smoke | Passed for API 37 x86-64 with 16 KiB pages in M8.8 and M8.9. The exact signed ARM64 candidate passed a native offline clean install, screen-off recording and cold-relaunch History on the Tecno. Signed ARM64 upgrade passed under emulator translation. ARMv7 has package evidence only. |
 | Database migration and history | M8.4 host migration/retry rehearsal passed. M8.9 preserved the 80-chunk archive byte for byte and saved a new trip on the current schema. |
 | Backup, transfer and permissions | Packaged audit passed for all three candidate APK hashes. OEM execution remains outside the audit. |
 | Cloud authorization and payload | No Supabase source changed since the M8.3 audit. M8.5 changed provider failure text and settings feedback. No request contract or live provider acceptance change. |
@@ -78,9 +78,8 @@ appeared in History.
 | 2002 | `8add76077b008b4eaf1abbc1348206658a151c67aed030dd26d10b6fa40c7372` |
 
 This checks installation, app execution and local data continuity under
-translation. Native ARM execution, ARMv7 execution, physical sensors, battery
-and OEM background behavior still require separate evidence. The synthetic
-archives are local and excluded from Git.
+translation. The synthetic archives are local and excluded from Git. The
+native test below adds evidence for a fresh install on one phone.
 
 The staged ARM64 candidate (2002) also passed a fresh install on a separate
 16 KiB API 37 emulator using `libndk_translation.so`. The installed APK matched
@@ -88,6 +87,19 @@ its signed SHA-256. The accountless app recorded across seven screen-off probes
 while offline, finalized and exported a 42-chunk synthetic trip, and showed the
 saved drive in History after a cold relaunch. The disposable emulator was shut
 down after verification.
+
+## Native signed ARM64 Tecno smoke
+
+The exact staged version 2002 passed an offline native ARM64 clean install on
+the Tecno LH8n running Android 14 with 4 KiB pages. All seven probes found
+the recorder active during the 36.893-second screen-off interval. The stationary trip
+finalized and reopened in History after a cold launch. The development APK
+and trip snapshot were restored after the test. The database and raw file
+hashes matched the backup before the restored app launched. The original
+History reopened and every raw file still matched after launch.
+
+Separate emulator runs provide signed upgrade evidence. ARMv7 runtime and
+compatibility across OEMs remain open.
 
 ## Sustained recorder observation
 
@@ -243,8 +255,8 @@ motion rates and GNSS activity.
 
 The verified fixture was archived locally. Only the journal-owned QA trip was
 removed and ordinary app fingerprints matched after cleanup. This evidence
-covers the isolated QA recorder on one phone. It leaves native signed ARM,
-other OEM and vehicle acceptance open.
+covers the isolated QA recorder on one phone. The native signed clean-install
+test provides separate evidence. Broader OEM and vehicle acceptance stays open.
 
 ## Recorder release decision
 
@@ -261,22 +273,19 @@ has no final numeric recorder limit. The evidence supports leaving the recorder
 as built for a limited local-first preview. Preserve the higher-load profiles
 for a matched motion-rate and GNSS comparison before changing sampling,
 batching, compression, or wakefulness. Publish the tested limits in the notes.
-Native signed ARM execution, broad OEM or vehicle reliability, and sustained
+Broad OEM and vehicle reliability, native signed upgrades, and sustained
 field efficiency still need evidence for a broader claim.
 
 ## Proposed preview scope
 
 The candidate supports testing local recording, saved history, replay and
-deterministic scoring. Signed ARM64 install and upgrade evidence comes from
-translated emulator execution. Native ARM64 and ARMv7 execution remain
-unverified. The existing Tecno development app and the candidate share an
-application ID and use different signing certificates. A native signed test
-on that phone requires a fresh backup check and approval for a temporary
-uninstall. The emulator [rollback rehearsal](../exec-plans/active/M8_RELEASE_READINESS.md#emulator-history-restore-rehearsal)
+deterministic scoring. The Tecno passed a native signed ARM64 clean install
+and screen-off recording. Signed ARM64 upgrade evidence comes from translated
+emulator execution. ARMv7 runtime and broader OEM coverage remain unverified.
+The separate emulator [rollback rehearsal](../exec-plans/active/M8_RELEASE_READINESS.md#emulator-history-restore-rehearsal)
 preserved the local database and 35 raw chunks and reopened both synthetic
 trips after reinstalling the development app. The latest export matched byte
-for byte. Hosted account and provider flows have limited release runtime
-evidence.
+for byte. Hosted account and provider flows have limited release runtime evidence.
 Guardian registration and sending are debug-gated. Unaccepted inference and
 the local neural narrator remain unavailable.
 The carried M6.8/M7 technical gates stay open. A limited-preview decision and

@@ -39,11 +39,10 @@ jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
    privacy audits, checksums and APK inventory are verified. The 30-minute
    paired recorder and passive idle check passed. Optimization is deferred for
    a limited local-first preview. The licensed signed APKs and release materials
-   are staged locally. The synthetic history rollback passed on an offline
-   emulator. Verify the native signed ARM candidate after rechecking the Tecno
-   backup and receiving approval for the temporary uninstall. Resolve the
-   carried field acceptance gates. Keep publication held pending separate
-   authorization. M8.9 is complete in
+   are staged locally. The exact signed ARM64 candidate passed native offline
+   clean install and screen-off recording on the Tecno. The original trip
+   history was restored and verified. Resolve the carried field acceptance
+   gates. Keep publication held pending separate authorization. M8.9 is complete in
    `docs/exec-plans/active/M8_SIGNED_UPGRADE.md`. Signed x86_64 version 4002
    installed over 4001 and preserved the original trip, raw archive and settings.
    A new recording saved. All four source CI jobs 50512854737 (`426cc3c`) passed.
@@ -53,7 +52,8 @@ jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
    a fresh API 37 emulator with 16 KiB pages. Offline accountless setup, Android
    permissions, screen-off recording, save and reopen after cold relaunch passed.
    The exact signed ARM64 builds also passed the offline install and upgrade
-   smoke test under translation. Physical ARM device acceptance remains untested.
+   smoke test under translation. The Tecno passed a native signed ARM64 clean
+   install under M8.10. The signed upgrade on native ARM remains untested.
    M8.7 is complete in
    `docs/exec-plans/active/M8_SIGNED_APK_BUILD.md`: three clean-source local ABI
    APKs pass pinned v2/v3 signatures, checksums, payload/alignment checks and all

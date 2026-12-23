@@ -83,15 +83,15 @@ offline emulator, the signed x86_64 upgrade 4001 → 4002 preserved app identity
 permissions, raw retention and the original 80-chunk trip byte for byte. A new
 trip saved and both completed entries appeared in History. All 40 local signing
 and custody tests, repository contracts, candidate audits and all four source CI
-jobs 50512854737 (`426cc3c`) passed. Physical ARM and signed-in provider paths
-remain untested. No runtime or schema change. M8.10 readiness checks are active
+jobs 50512854737 (`426cc3c`) passed. Signed-in provider paths remain untested.
+No runtime or schema change. M8.10 readiness checks are active
 in `docs/exec-plans/active/M8_RELEASE_READINESS.md`. Actual candidate signatures,
 checksums, APK size and packaged privacy rechecks passed. GitHub private
 vulnerability reporting is enabled and verified, with instructions in
 `SECURITY.md`. The signed ARM64 APKs passed offline install, recording and
 in-place upgrade under emulator translation, preserving the first trip archive
-byte for byte. Native ARM execution remains untested. A 30-minute unplugged
-Tecno recording completed with 3,325 verified chunks and about 40% of one CPU
+byte for byte. A 30-minute unplugged Tecno recording completed with 3,325
+verified chunks and about 40% of one CPU
 core. Two later runs finalized 1,834 and 1,843 intact chunks before Android
 terminated the isolated QA process during idle. Motion rates and GNSS
 availability differed from the first run. The third run recovered the finalized
@@ -113,9 +113,11 @@ signed from license-bearing source `9c07cbb` and were byte-identical to the
 tested APKs. The local release materials include [Apache-2.0](LICENSE) and the
 packaged notices. Carried acceptance and publication require a maintainer
 scope decision and separate publication authorization.
-The offline emulator rollback rehearsal restored two synthetic trips and
-matched all 35 raw chunks after the signed build swap. Native signed ARM on
-the Tecno remains open.
+The offline emulator rollback rehearsal restored both synthetic trips and all
+35 raw chunks. The exact signed ARM64 APK then passed a native offline clean
+install and screen-off recording on the Tecno. After the test, the original
+development APK and trip history were restored and verified. Native signed
+upgrade and broader OEM acceptance remain open.
 An invited [diagnostics email pilot](docs/reference/DIAGNOSTICS_EMAIL_PILOT_V1.md)
 is ready for the existing redacted summary export. The signed candidate's
 synthetic JSON passed intake and the maintainer confirmed email delivery.
