@@ -1,6 +1,6 @@
 # Execution Plan — M8.10 release readiness
 
-**Status:** Active — readiness checks only
+**Status:** Current candidate checks complete at the tested scope — distribution held
 **Owner:** maintainer and agent
 **Milestone:** M8.10
 
@@ -23,12 +23,13 @@ recording policy, delivered samples and all quality flags.
 - [x] Run an offline install and upgrade smoke test with the signed ARM64 APKs under emulator translation.
 - [x] Rehearse switching to the signed ARM64 candidate and restoring synthetic history into the development APK on an offline emulator.
 - [x] Run an offline clean install and screen-off recording with the exact signed ARM64 candidate on the Tecno, then restore the development app and its trip history.
+- [x] Run an offline fresh-install smoke test with the exact staged x86-64 APK.
 - [x] Quantify monitor overhead, recorder CPU and delivered sensor rates.
 - [x] Measure a longer unplugged screen-off recording and assess battery, thermal and continuity evidence.
 - [x] Record the measured recorder optimization decision for a limited v0.1 preview.
 - [x] Verify the private diagnostics email pilot before first publication.
 - [x] Prepare local release materials and identify open acceptance gates.
-- [ ] Report actual readiness and stop at the publication hold.
+- [x] Report actual readiness and stop at the publication hold.
 
 M8.8 and M8.9 prove the tested x86-64 emulator paths. The translated ARM64
 smoke test verified the signed build 2001 to 2002 upgrade and preserved a
@@ -90,6 +91,23 @@ and inactive secondary-profile installation were restored. History and a saved
 trip reopened, and all original raw files still matched after relaunch. The
 test covers one phone and a clean install. Signed upgrade evidence remains the
 separate emulator run.
+
+### Exact staged x86-64 fresh install
+
+The staged signed x86-64 APK, version code 4002, passed a fresh install on an
+API 37 emulator with 16 KiB pages. Its installed SHA-256 matched the staged
+APK. All seven screen-off probes confirmed the recorder was active and the
+emulator had no default network. The app finalized the synthetic drive,
+exported a valid 43-chunk fixture, and showed it in History after cold launch.
+
+The first install and recording reached History, then the final offline check
+found cellular data had returned. The clean-install retry enabled airplane
+mode and checked connectivity at each probe. The successful retry is the
+offline evidence. The disposable emulator was shut down after the check.
+
+The [publication handoff](../../reference/M8_RELEASE_READINESS_V1.md#publication-handoff)
+records current candidate verification and remaining release decisions. M8.10
+publication stays open under the distribution hold.
 
 ## Pre-publication diagnostics pilot
 

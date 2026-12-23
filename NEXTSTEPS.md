@@ -34,15 +34,18 @@ Pinned exported-file quality intake and the future routine-trip procedure pass
 jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
 `m7-wrapup-v1-result.json`.
 
-1. Finish the authorized readiness checks in
-   `docs/exec-plans/active/M8_RELEASE_READINESS.md`. Candidate signatures,
+1. Keep the verified candidate staged under the distribution hold. The
+   [M8.10 readiness plan](docs/exec-plans/active/M8_RELEASE_READINESS.md)
+   records the completed checks at the tested scope. Candidate signatures,
    privacy audits, checksums and APK inventory are verified. The 30-minute
    paired recorder and passive idle check passed. Optimization is deferred for
    a limited local-first preview. The licensed signed APKs and release materials
    are staged locally. The exact signed ARM64 candidate passed native offline
    clean install and screen-off recording on the Tecno. The original trip
-   history was restored and verified. Resolve the carried field acceptance
-   gates. Keep publication held pending separate authorization. M8.9 is complete in
+   history was restored and verified. The exact staged x86-64 APK also passed
+   a fresh offline recording and History smoke test. Resolve M7 acceptance and
+   the carried field and release-scope decisions before publication. Keep
+   publication held pending separate authorization. M8.9 is complete in
    `docs/exec-plans/active/M8_SIGNED_UPGRADE.md`. Signed x86_64 version 4002
    installed over 4001 and preserved the original trip, raw archive and settings.
    A new recording saved. All four source CI jobs 50512854737 (`426cc3c`) passed.

@@ -1,6 +1,6 @@
 # M8.10 release readiness
 
-**Status:** Checks in progress. Distribution held.
+**Status:** Current candidate checks complete at the tested scope. Distribution held.
 
 ## Candidate
 
@@ -42,7 +42,7 @@ version in the proposed tag source.
 |---|---|
 | Source, formatting, analysis, tests, fixtures and repository contracts | All four [licensed candidate source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/50843315980) passed. All 28 host recorder tests and 54 local signing, privacy, inventory, and pilot tests passed. |
 | Release build and signature | Passed for three local APKs. |
-| Install, upgrade and locked-screen smoke | Passed for API 37 x86-64 with 16 KiB pages in M8.8 and M8.9. The exact signed ARM64 candidate passed a native offline clean install, screen-off recording and cold-relaunch History on the Tecno. Signed ARM64 upgrade passed under emulator translation. ARMv7 has package evidence only. |
+| Install, upgrade and locked-screen smoke | The exact staged x86-64 APK passed offline clean install, screen-off recording and cold History on API 37 with 16 KiB pages. Signed x86-64 upgrade preserved the prior trip. The exact signed ARM64 candidate passed the same clean-install path natively on the Tecno. Signed ARM64 upgrade passed under emulator translation. ARMv7 has package evidence only. |
 | Database migration and history | M8.4 host migration/retry rehearsal passed. M8.9 preserved the 80-chunk archive byte for byte and saved a new trip on the current schema. |
 | Backup, transfer and permissions | Packaged audit passed for all three candidate APK hashes. OEM execution remains outside the audit. |
 | Cloud authorization and payload | No Supabase source changed since the M8.3 audit. M8.5 changed provider failure text and settings feedback. No request contract or live provider acceptance change. |
@@ -290,3 +290,22 @@ Guardian registration and sending are debug-gated. Unaccepted inference and
 the local neural narrator remain unavailable.
 The carried M6.8/M7 technical gates stay open. A limited-preview decision and
 separate approval to publish are maintainer decisions.
+
+## Publication handoff
+
+The staged candidate is version `0.1.0+2` at `9c07cbb`. Rechecks matched all
+three staged APKs to their signed receipt and SHA-256 list. The source archive
+preview, Apache-2.0 license, third-party notices and release notes are present.
+The exact-source CI run succeeded and GitHub private vulnerability reporting is
+enabled. The `v0.1.0` tag is unused and GitHub shows zero published releases.
+
+M7.4 still needs qualifying evaluation data and M7.5 depends on the accepted
+model. The maintainer prioritized both before publication. The release decision
+also needs a scope disposition for the carried M6.8 gates and the uncovered
+native signed upgrade, ARMv7 runtime, other OEM and signed-in provider paths.
+Publish only with separate maintainer authorization.
+
+This evidence follows the exact staged binaries. If accepted M7 work changes
+the release payload, select the resulting source, rebuild and re-sign the
+candidate, rerun the applicable candidate checks, and refresh the checksums
+and release notes before publication.

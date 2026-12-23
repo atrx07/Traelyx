@@ -84,7 +84,7 @@ permissions, raw retention and the original 80-chunk trip byte for byte. A new
 trip saved and both completed entries appeared in History. All 40 local signing
 and custody tests, repository contracts, candidate audits and all four source CI
 jobs 50512854737 (`426cc3c`) passed. Signed-in provider paths remain untested.
-No runtime or schema change. M8.10 readiness checks are active
+No runtime or schema change. M8.10 checks for the staged candidate are recorded
 in `docs/exec-plans/active/M8_RELEASE_READINESS.md`. Actual candidate signatures,
 checksums, APK size and packaged privacy rechecks passed. GitHub private
 vulnerability reporting is enabled and verified, with instructions in
@@ -117,7 +117,10 @@ The offline emulator rollback rehearsal restored both synthetic trips and all
 35 raw chunks. The exact signed ARM64 APK then passed a native offline clean
 install and screen-off recording on the Tecno. After the test, the original
 development APK and trip history were restored and verified. Native signed
-upgrade and broader OEM acceptance remain open.
+upgrade and broader OEM acceptance remain open. The exact staged x86-64 APK
+passed a fresh offline screen-off recording and History smoke test. Current
+candidate checks are complete at the tested scope. M7 acceptance, release-scope
+decisions, and publication authorization remain open.
 An invited [diagnostics email pilot](docs/reference/DIAGNOSTICS_EMAIL_PILOT_V1.md)
 is ready for the existing redacted summary export. The signed candidate's
 synthetic JSON passed intake and the maintainer confirmed email delivery.
