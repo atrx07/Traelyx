@@ -78,6 +78,14 @@ Use the matching safe fix before inventing another workaround. If it fails, inve
   already passes using the existing cached distribution. Full CI 42601051068
   (`781d612`) passes debug/native/release gates with this route.
 
+The isolated `eventnet-cpu` job returned HTTP 403 in its combined dependency
+step on [run 51304636965](https://github.com/atrx07/Traelyx/actions/runs/51304636965).
+The log showed both download commands and the status code before either APK
+build. The workflow now labels Maven Central, Gradle, and Android SDK setup
+separately. If the Gradle release API download fails, the isolated job tries the
+official Gradle distribution URL. Both Gradle routes use the same pinned
+SHA-256 and verify the archive before extraction.
+
 ## Kotlin compiler artifact download returns HTTP 504 in CI
 
 - **Scope:** Existing compiler-embeddable JARs 2.2.20 (Flutter Gradle plugin) and

@@ -76,17 +76,30 @@ jobs:
           javac -d .dart_tool/sync-pilot-java-tests ml/android-sync-pilot/src/main/java/io/github/atrx07/traelyx/syncpilot/MarkerRun.java tests/tool/SyncMarkerRunTest.java
           java -cp .dart_tool/sync-pilot-java-tests SyncMarkerRunTest .dart_tool/sync-pilot-generated-journal.json
           python -c "import json; from pathlib import Path; from tool.check_sync_pilot import validate_journal; validate_journal(json.loads(Path('.dart_tool/sync-pilot-generated-journal.json').read_text()))"
-      - name: Prepare verified runtime and Gradle for isolated APK
+      - name: Download and verify ONNX Runtime from Maven Central
         run: |
           mkdir -p .dart_tool/m7-runtime-review
-          curl --fail --location --silent --show-error --retry 3 --max-time 120 https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.32.0/onnxruntime-android-1.32.0.aar -o .dart_tool/m7-runtime-review/onnxruntime-android-1.32.0.aar
-          printf '%s  %s\n' 8e8dbb412ed4939675a157702f0c1e3621b436a645af7f7244536ac20bfad628 .dart_tool/m7-runtime-review/onnxruntime-android-1.32.0.aar | sha256sum --check --status
+          asset=.dart_tool/m7-runtime-review/onnxruntime-android-1.32.0.aar
+          curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 120 \
+            https://repo.maven.apache.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.32.0/onnxruntime-android-1.32.0.aar \
+            --output "$asset"
+          printf '%s  %s\n' 8e8dbb412ed4939675a157702f0c1e3621b436a645af7f7244536ac20bfad628 "$asset" | sha256sum --check
+      - name: Download and verify Gradle for isolated APKs
+        run: |
           asset="$RUNNER_TEMP/mobile-gradle-9.1.0-all.zip"
-          curl --fail --location --silent --show-error --retry 3 --max-time 180 --header 'Accept: application/octet-stream' https://api.github.com/repos/gradle/gradle-distributions/releases/assets/294652018 --output "$asset"
-          printf '%s  %s\n' b84e04fa845fecba48551f425957641074fcc00a88a84d2aae5808743b35fc85 "$asset" | sha256sum --check --status
+          if ! curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 180 \
+            --header 'Accept: application/octet-stream' \
+            https://api.github.com/repos/gradle/gradle-distributions/releases/assets/294652018 --output "$asset"; then
+            echo 'Gradle release API download failed. Trying the official Gradle distribution URL.'
+            curl --fail --location --silent --show-error --retry 3 --connect-timeout 20 --max-time 180 \
+              https://services.gradle.org/distributions/gradle-9.1.0-all.zip --output "$asset"
+          fi
+          printf '%s  %s\n' b84e04fa845fecba48551f425957641074fcc00a88a84d2aae5808743b35fc85 "$asset" | sha256sum --check
           # This ML-only checkout has no Flutter-generated Gradle wrapper.
           unzip -q "$asset" -d "$RUNNER_TEMP/mobile-gradle"
           printf 'TRAELYX_MOBILE_GRADLE=%s\n' "$RUNNER_TEMP/mobile-gradle/gradle-9.1.0/bin/gradle" >> "$GITHUB_ENV"
+      - name: Install Android SDK packages for isolated APKs
+        run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0'
       - name: Build lint and verify permission-free standalone benchmark
         run: |
