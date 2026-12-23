@@ -283,3 +283,14 @@ Use the matching safe fix before inventing another workaround. If it fails, inve
 - **Safe response:** Confirm the actual screen/readiness using a screenshot or the next bounded read-only UI dump. A missing dump alone does not establish an app crash. Never repeat a one-shot product action to repair an inspection failure.
 - **Do not:** Clear app data, reset the emulator, force-stop an active recorder, print raw XML/logcat or treat an unobserved result as success. Keep temporary files scoped to the operator's exact paths.
 - **Last validated:** 2026-11-11, ordinary restoration during M6.8 recovery; no product fix or root cause beyond observed startup timing was established.
+
+## Windows ADB changes binary archive bytes sent through shell stdin
+
+During the M8.10 emulator rollback rehearsal, the archive sent through
+`adb shell -T` produced a different SHA-256 on Android. `tar` reported
+`EOF: Illegal seek` while trying to read the stream.
+
+Send the archive as base64 text and decode it into a temporary file inside the
+intended app's private directory. Confirm its SHA-256 on Android before
+extraction. Remove the scoped temporary file after extraction. This path
+preserved the archive and all restored file hashes in the Windows rehearsal.

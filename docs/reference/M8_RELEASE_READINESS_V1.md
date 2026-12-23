@@ -271,9 +271,12 @@ deterministic scoring. Signed ARM64 install and upgrade evidence comes from
 translated emulator execution. Native ARM64 and ARMv7 execution remain
 unverified. The existing Tecno development app and the candidate share an
 application ID and use different signing certificates. A native signed test
-on that phone requires a data preservation and rollback procedure before
-temporarily replacing the development installation. Hosted account and provider
-flows have limited release runtime evidence.
+on that phone requires a fresh backup check and approval for a temporary
+uninstall. The emulator [rollback rehearsal](../exec-plans/active/M8_RELEASE_READINESS.md#emulator-history-restore-rehearsal)
+preserved the local database and 35 raw chunks and reopened both synthetic
+trips after reinstalling the development app. The latest export matched byte
+for byte. Hosted account and provider flows have limited release runtime
+evidence.
 Guardian registration and sending are debug-gated. Unaccepted inference and
 the local neural narrator remain unavailable.
 The carried M6.8/M7 technical gates stay open. A limited-preview decision and

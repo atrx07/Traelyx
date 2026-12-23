@@ -21,6 +21,7 @@ recording policy, delivered samples and all quality flags.
 - [x] Verify candidate APKs, source CI, permissions, checksums, size and secret scan.
 - [x] Enable and verify private reporting with maintainer approval and update the security policy.
 - [x] Run an offline install and upgrade smoke test with the signed ARM64 APKs under emulator translation.
+- [x] Rehearse switching to the signed ARM64 candidate and restoring synthetic history into the development APK on an offline emulator.
 - [x] Quantify monitor overhead, recorder CPU and delivered sensor rates.
 - [x] Measure a longer unplugged screen-off recording and assess battery, thermal and continuity evidence.
 - [x] Record the measured recorder optimization decision for a limited v0.1 preview.
@@ -51,6 +52,24 @@ screen-off recording, export, and cold History relaunch on a disposable offline
 16 KiB emulator under translation. The exported synthetic trip had 42 valid
 chunks. Native signed ARM remains open while the existing Tecno development
 app holds ordinary user data under a different signing certificate.
+
+### Emulator history restore rehearsal
+
+The disposable offline emulator used the exact development APK saved for
+rollback and the exact staged ARM64 release APK. The development app saved two
+synthetic trips. The encrypted backup passed readback, SQLite integrity and
+foreign-key checks, and verification of all 35 raw chunks. The release app
+launched with empty History. After reinstalling the development APK, the
+restored database and recorder file hashes matched before first launch. Both
+trips reopened from History after launch. The latest `.tripdebug` export was
+byte-identical to the pre-swap export. The SQLite snapshot had no active
+write-ahead log.
+
+The [Windows archive transfer procedure](../../reference/KNOWN_TOOLING_ISSUES.md#windows-adb-changes-binary-archive-bytes-sent-through-shell-stdin)
+verified the transfer in the emulator before extraction. This rehearsal covers
+local trip data. Android-held authentication and keys are outside its scope.
+The Tecno test still requires approval for a temporary uninstall and a fresh
+check of its local backup.
 
 ## Pre-publication diagnostics pilot
 

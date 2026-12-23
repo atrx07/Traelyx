@@ -39,8 +39,9 @@ jobs 44090880412 (`1bb6bdf`). See `docs/reference/M7_HANDOFF_V1.md` and
    privacy audits, checksums and APK inventory are verified. The 30-minute
    paired recorder and passive idle check passed. Optimization is deferred for
    a limited local-first preview. The licensed signed APKs and release materials
-   are staged locally. Verify the native signed ARM candidate only after a
-   data preservation and rollback procedure for the existing phone. Resolve the
+   are staged locally. The synthetic history rollback passed on an offline
+   emulator. Verify the native signed ARM candidate after rechecking the Tecno
+   backup and receiving approval for the temporary uninstall. Resolve the
    carried field acceptance gates. Keep publication held pending separate
    authorization. M8.9 is complete in
    `docs/exec-plans/active/M8_SIGNED_UPGRADE.md`. Signed x86_64 version 4002

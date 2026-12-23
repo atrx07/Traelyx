@@ -113,6 +113,9 @@ signed from license-bearing source `9c07cbb` and were byte-identical to the
 tested APKs. The local release materials include [Apache-2.0](LICENSE) and the
 packaged notices. Carried acceptance and publication require a maintainer
 scope decision and separate publication authorization.
+The offline emulator rollback rehearsal restored two synthetic trips and
+matched all 35 raw chunks after the signed build swap. Native signed ARM on
+the Tecno remains open.
 An invited [diagnostics email pilot](docs/reference/DIAGNOSTICS_EMAIL_PILOT_V1.md)
 is ready for the existing redacted summary export. The signed candidate's
 synthetic JSON passed intake and the maintainer confirmed email delivery.
