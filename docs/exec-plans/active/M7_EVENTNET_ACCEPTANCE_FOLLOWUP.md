@@ -1,12 +1,71 @@
 # Execution Plan — M7.4/M7.5 model acceptance follow-up
 
-**Status:** M7.4 prioritized; candidate work blocked on qualifying evidence
+**Status:** M7.4 prioritized. EventNet v2 pilot 01 evaluated. Candidate work blocked on qualifying evidence.
 **Owner:** agent/maintainer
 **Milestone:** M7
 **Started:** 2026-11-16
 **Last updated:** 2026-12-23
 
 ## Goal / authorization
+
+### EventNet v2 multi-dataset experiment — 2026-12-23
+
+The maintainer authorized advancing M7.4 with InterestingITS, BATON and Q-Brake.
+Use the [source review](../../reference/EVENTNET_PUBLIC_SEARCH_2026-12-23.md),
+[native quality proposal](../../reference/EVENTNET_INPUT_QUALITY_V2.md) and
+[review protocol](../../reference/EVENTNET_EVIDENCE_COLLECTION_V1.md). Work in
+the offline ML tooling with the existing CPU and ONNX environments. Preserve
+the rejected v1 run. M7.5 and production inference require separate acceptance.
+
+- [x] Pin public source versions and licenses, verify access and identify
+  development data before inspecting signals. Keep inputs and model files local.
+- [x] Check BATON cross-driver isolation from its public benchmark manifest
+  and audit Q-Brake's available session and instrument metadata.
+- [ ] Obtain permission and paired BATON motion before action supervision
+  on verified training routes. Review Q-Brake methods and require same-trip
+  timing, reference calibration and independent review before assigning
+  braking strength.
+- [x] Test a self-supervised source-space pretraining and export pilot on a
+  bounded InterestingITS development recording. Reserve the entire observed
+  journey across all phones for development. Keep unknown driver groups out of
+  independent evaluation. Record blocked roles and missing metrics explicitly.
+- [x] Validate fail-closed intake, reproducibility and export on the host, run
+  repository checks and record the outcome and remaining requirements.
+
+Inspect only dataset documentation, splits and the explicitly selected public
+development inputs. Exclude private trips, location channels, video, accounts
+and external uploads. The experiment adds no app migration or runtime dependency.
+Only a separately frozen, eligible corpus can establish driver-held-out
+performance, native parity and physical device acceptance.
+
+**Development pilot 01, fixed before signal inspection.** Use the first 8 MiB
+of each Galaxy S10 TotalAcceleration and Gyroscope CSV from InterestingITS
+Golf expressway recording 1 at `a54f2a8`. Bind file sizes and publisher LFS
+hashes, verify repeated prefix digests and discard the terminal partial line.
+Treat all six axes as source coordinates. Check clocks, finite values and
+50 ms brackets, and align to 100 Hz within continuous support. Take six seconds
+of history every second, predicting the next 100 ms mean per axis. Use history
+statistics for normalization. Fit only the development slice, single CPU thread,
+seed 7402, width 8, causal residual blocks with dilations 1/2/4/8/16/32, final
+step readout, 20 full-batch Adam updates at 0.01. Report in-sample standardized
+MSE against persistence of the preceding 100 ms. No selection on results.
+Run fixed batch-one fp32 ONNX opset 18 and static per-channel symmetric S8S8
+QDQ MinMax using development histories. Measure size and worst output error.
+These are regression outputs. Class probabilities, F1, calibration, native
+parity and acceptance remain unmeasured. Keep the original candidate gates.
+
+**Outcome, 2026-12-23.** [Pilot 01](../../reference/EVENTNET_V2_PILOT_01.md)
+verified 565 BATON route assignments and found 22 Q-Brake sessions listing
+all four instruments. Both BATON archives required access approval. Q-Brake
+method downloads returned HTTP 403. Only InterestingITS contributed model
+inputs. On 184 overlapping development windows the forecast lost to
+persistence (standardized MSE 0.143059 vs 0.122436). The int8 graph was
+5,548 bytes larger than fp32. Preserve this negative result. Two fresh
+processes produced identical reports, checkpoints and both graphs. All 136
+local ML tests, dependency, registry, compilation and repository checks passed.
+No reviewed intervals, native admission, device evidence or candidate resulted.
+
+### Earlier decisions
 
 **Current sequencing (2026-12-21):** the maintainer prioritized M7.4 and M7.5
 before further release work. Start with M7.4. The designated local intake has

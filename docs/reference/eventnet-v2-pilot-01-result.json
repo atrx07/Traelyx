@@ -1,0 +1,178 @@
+{
+  "acceptance": {
+    "calibration": null,
+    "device_benchmark": null,
+    "eligible": false,
+    "event_classifier": false,
+    "false_severe_per_hour": null,
+    "heldout_macro_f1": null,
+    "native_parity": null,
+    "probability_drift": null,
+    "reviewed_intervals": 0
+  },
+  "audit": {
+    "BATON": {
+      "test": {
+        "device_type": {
+          "categories_shared_with_train": 3,
+          "known_categories": 3,
+          "unknown_routes": 0
+        },
+        "drivers": 20,
+        "imu_listed": 76,
+        "listed_seconds": 78624.8,
+        "routes": 76,
+        "vehicle_model": {
+          "categories_shared_with_train": 6,
+          "known_categories": 19,
+          "unknown_routes": 0
+        }
+      },
+      "train": {
+        "device_type": {
+          "categories_shared_with_train": null,
+          "known_categories": 4,
+          "unknown_routes": 1
+        },
+        "drivers": 104,
+        "imu_listed": 405,
+        "listed_seconds": 409731.4,
+        "routes": 405,
+        "vehicle_model": {
+          "categories_shared_with_train": null,
+          "known_categories": 72,
+          "unknown_routes": 4
+        }
+      },
+      "val": {
+        "device_type": {
+          "categories_shared_with_train": 3,
+          "known_categories": 3,
+          "unknown_routes": 1
+        },
+        "drivers": 26,
+        "imu_listed": 84,
+        "listed_seconds": 95209.7,
+        "routes": 84,
+        "vehicle_model": {
+          "categories_shared_with_train": 10,
+          "known_categories": 24,
+          "unknown_routes": 4
+        }
+      }
+    },
+    "InterestingITS": {
+      "Gyroscope": {
+        "interpolated_targets": 19003,
+        "max_elapsed_disagreement_ns": 274.21875,
+        "max_gap_ns": 39222800,
+        "rows": 82353,
+        "unsupported_targets": 0
+      },
+      "TotalAcceleration": {
+        "interpolated_targets": 19005,
+        "max_elapsed_disagreement_ns": 274.21875,
+        "max_gap_ns": 48452100,
+        "rows": 87222,
+        "unsupported_targets": 0
+      },
+      "candidate_windows": 184,
+      "development_windows": 184,
+      "max_supported_lookahead_ns": 47651000,
+      "native_quality_verified": false,
+      "overlap_ns": 190051782600
+    },
+    "Q-Brake": {
+      "all_four_listed": 22,
+      "phone_only": 2,
+      "sessions": 25,
+      "sessions_by_signal": {
+        "IMU_data.csv": 23,
+        "brkpedal_status.csv": 23,
+        "imu_SMC.csv": 24,
+        "wheelSpeed.csv": 23
+      },
+      "vehicle_without_phone": 1
+    }
+  },
+  "checkpoint_sha256": "fb7d6b6a8ae512712af9d827addac17acf8125b6766532baf3c6bf7743e56a85",
+  "config": {
+    "dilations": [
+      1,
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "full_batch_steps": 20,
+    "future": 10,
+    "history": 600,
+    "hop_ns": 1000000000,
+    "input": [
+      "TotalAcceleration.x",
+      "TotalAcceleration.y",
+      "TotalAcceleration.z",
+      "Gyroscope.x",
+      "Gyroscope.y",
+      "Gyroscope.z"
+    ],
+    "learning_rate": 0.01,
+    "max_bracket_ns": 50000000,
+    "normalization": "development_history_population",
+    "optimizer": "Adam",
+    "seed": 7402,
+    "step_ns": 10000000,
+    "target": "standardized_future_axis_mean",
+    "threads": 1,
+    "width": 8
+  },
+  "development_export": {
+    "forecast-fp32.onnx": {
+      "bytes": 26808,
+      "max_abs_error_vs_torch": 3.5762786865234375e-07,
+      "sha256": "3e6b027b551ec60c1cceebe36f8d1c4aba77d3530e20f24d9ba1aecbf56b22d1"
+    },
+    "forecast-int8.onnx": {
+      "bytes": 32356,
+      "max_abs_error_vs_torch": 0.08691421896219254,
+      "sha256": "7f4fefc7efa083418c3aa80136f8ae9b3ef9766dc81471bed15919f07fa47b5a"
+    }
+  },
+  "development_standardized_mse": {
+    "final": 0.14305910468101501,
+    "initial": 0.4461042582988739,
+    "persistence": 0.12243589013814926
+  },
+  "holdout_windows": 0,
+  "input_manifest_sha256": "7f3fa6a1b7a981fb232b36423edcd4e620bc1c9bf31463db069a20ddf1bcb713",
+  "model_status": "experiment",
+  "model_version": "eventnet-v2-pilot-01",
+  "parameters": 1310,
+  "production_eligible": false,
+  "runtime": {
+    "deterministic": true,
+    "device": "cpu",
+    "numpy": "2.5.4",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0",
+    "os": "Windows",
+    "python": "3.14.6",
+    "torch": "2.15.0+cpu"
+  },
+  "source_files_sha256": {
+    "datasets.py": "1b8a1519955fdc6a27499365ad28587ed480d116c9110a20746ad138fd944a03",
+    "eventnet.py": "52db404a95531d365d367795db2b6d7604edf4a7d2d6c0f6bd67468d66cf757a",
+    "eventnet_v2.py": "f9ca8b94c29ecbf0cb628434a6a6dc46eba420005638ee046ff35efa25672850",
+    "eventnet_v2_sources.py": "919ded1dc7537d444755dd55b99d59cdcef9b49b452397bc0208d8f288384879",
+    "mobile_export.py": "e85222f0e68738db02ed1c748d2076fa9071c44d4e4391fee2baad1b9af8216d",
+    "qualify_eventnet_sources.py": "f65532d972d56c89b32cf142edc8c889f5ddf74270c7bc254e3087ac2851e9dd",
+    "requirements-eventnet.txt": "51e35f3ef68be675b0dbee9f433a464d4aa1a2356981a37071af142387976f0e",
+    "requirements-mobile.txt": "538ff0feae31e99c7a8800b7a8ade58146ff3dcd15407589e807b046368ca925",
+    "stream_feasibility.py": "d5396e5e064f33fca9aa2bf6e97fc4d62d63f9475426a8500c0c21f618277bec"
+  },
+  "tracked_text_line_endings": "LF",
+  "training_sources": [
+    "InterestingITS"
+  ]
+}

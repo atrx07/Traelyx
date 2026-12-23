@@ -10,6 +10,12 @@ candidate requires compatible sensor data, independent labels and locked
 driver-held-out evaluation groups. M7.5 depends on M7.4 acceptance. The staged
 M8.10 candidate remains under the distribution hold.
 
+After [EventNet v2 pilot 01](docs/reference/EVENTNET_V2_PILOT_01.md),
+the immediate research blockers are authorized BATON training signals
+and readable Q-Brake acquisition and calibration evidence. Keep the
+InterestingITS journey development-only. Neither source access nor the
+pilot replaces independent event and ordinary-interval review.
+
 The maintainer authorized M7 wrap-up followed by M8 hardening on 2026-11-17,
 superseding the earlier acceptance-before-M8 sequencing preference. The bounded
 wrap-up is complete: `docs/exec-plans/active/M7_WRAPUP_HANDOFF.md`. M8 is the

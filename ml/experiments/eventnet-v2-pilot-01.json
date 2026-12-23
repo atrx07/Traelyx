@@ -1,0 +1,39 @@
+{
+  "version": "eventnet-v2-pilot-01",
+  "inputs": {
+    "baton-split.json": [45637, "7777b9d42c8370eddc5bb2f6f1bee107de907af07c2491aa716b00c02e1d79ac"],
+    "baton-routes.csv": [91245, "93ce7fa4f97fcd84d0502fc5c7988ec5a885cc147b627b5c88cc2cd6aa0fba0b"],
+    "qbrake-folders.json": [6536, "1cd681eb6042d74cf80152e57ea45a9542d163cd6a812e3b7bba2d82aa0cb62d"],
+    "qbrake-sensors.json": [13760, "5cad3f5cc0fb64de5330b51e09d8488ec2b663c82c27d1db87b155b79c1a2ac9"],
+    "interesting-TotalAcceleration.csv.prefix": [8388608, "6eb1ac594ae55569edbdb74415ad9d193134db4bbe22e3d9d9a6a6608a38d2e3"],
+    "interesting-Gyroscope.csv.prefix": [8388608, "1677a5574b42564aa62910083fab3d424ac32065a09c5e9c9817dc088972e73b"]
+  },
+  "sources": {
+    "InterestingITS": {
+      "role": "development_only_self_supervised_motion_forecast",
+      "license": "CC-BY-4.0",
+      "repository": "https://huggingface.co/datasets/InterestingITS/smartphone_in_vehicle_multisensor",
+      "revision": "a54f2a8da8089ecf9faa53495877ab3413871581",
+      "directory": "VW_Golf/Expressway/recording_1/Galaxy_S10",
+      "range": "bytes=0-8388607",
+      "full_objects": {
+        "TotalAcceleration.csv": [140577036, "67476160f4b105da686e7f4b22b8862650071f2212112376f403a719cbff4801"],
+        "Gyroscope.csv": [148208455, "914b12b029f316e12cf529f299487908c4f51207cdb70c28ad531d571a29f730"]
+      }
+    },
+    "BATON": {
+      "role": "split_audit_only",
+      "license": "CC-BY-NC-4.0",
+      "repository": "https://github.com/OpenLKA/BATON",
+      "revision": "d512acd72b094786a35299cca5f7dd2bbc21f6f1",
+      "directory": "benchmark_v2",
+      "files": ["split_cross_driver.json", "routes.csv"]
+    },
+    "Q-Brake": {
+      "role": "session_inventory_only",
+      "license": "CC-BY-NC-4.0",
+      "doi": "10.17632/4m5h6bv5s4.1",
+      "revision": 1
+    }
+  }
+}

@@ -126,3 +126,9 @@ Android benchmark; no runtime/model is added to the app. Follow
 acceptance/rejection, pre-initialization telemetry defenses, generated inputs,
 physical measurement and package cleanup. Rejected quantization stays rejected;
 there is no test-guided retry or implied production promotion.
+
+[EventNet v2 pilot 01](../docs/reference/EVENTNET_V2_PILOT_01.md) uses the
+same isolated environment. It audits BATON splits and Q-Brake instruments
+offline and forecasts motion on a pinned InterestingITS development slice.
+Its six-axis input and regression outputs have no app or classifier binding.
+Run `python -m unittest tests.tool.test_eventnet_v2` with generated inputs.
