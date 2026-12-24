@@ -60,7 +60,7 @@ jobs:
         run: |
           python -m pip install --no-deps -r ml/requirements-mobile.txt
           python -m pip check
-          python -W error::ResourceWarning -m unittest tests.tool.test_mobile_export tests.tool.test_mobile_apk tests.tool.test_eventnet_v2
+          python -W error::ResourceWarning -m unittest tests.tool.test_mobile_export tests.tool.test_mobile_apk tests.tool.test_eventnet_v2 tests.tool.test_eventnet_v2_transfer
           python -m ml.mobile_smoke .dart_tool/mobile-ci-assets
       - name: Set up Java for isolated benchmark
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5

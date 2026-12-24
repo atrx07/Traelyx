@@ -132,3 +132,8 @@ same isolated environment. It audits BATON splits and Q-Brake instruments
 offline and forecasts motion on a pinned InterestingITS development slice.
 Its six-axis input and regression outputs have no app or classifier binding.
 Run `python -m unittest tests.tool.test_eventnet_v2` with generated inputs.
+
+The [transfer diagnostic](../docs/reference/EVENTNET_V2_TRANSFER_01.md)
+replays the frozen forecast on an already exposed Zenodo development trip
+and compares it with persistence and direct motion strength. It fits no
+event classifier. Tests use generated data only.

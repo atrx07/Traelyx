@@ -16,6 +16,11 @@ on 2026-12-23. The InterestingITS motion forecast lost to persistence on
 184 development windows. BATON and Q-Brake contributed metadata only.
 No new event classifier or eligible evaluation windows resulted.
 
+The [2026-12-24 transfer diagnostic](docs/reference/EVENTNET_V2_TRANSFER_01.md)
+replayed both graphs on one previously inspected Zenodo trip. Simple
+persistence halved forecast error. Direct motion strength matched or exceeded
+the neural ranking on 35 annotated intervals. Pilot 01 stays retired.
+
 Prior maintainer decision (2026-11-17): wrap feasible M7 engineering, define a
 future ordinary Tecno/Redmi diagnostic trip, then proceed to M8 hardening and stop
 before main distribution. This supersedes the earlier acceptance-before-M8 order.

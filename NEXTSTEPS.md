@@ -16,6 +16,11 @@ and readable Q-Brake acquisition and calibration evidence. Keep the
 InterestingITS journey development-only. Neither source access nor the
 pilot replaces independent event and ordinary-interval review.
 
+The [single-driver transfer diagnostic](docs/reference/EVENTNET_V2_TRANSFER_01.md)
+found no advantage over simple baselines. Keep both exposed recordings out
+of independent evaluation. Prioritize matched, reviewed intervals over further
+tuning of this forecast.
+
 The maintainer authorized M7 wrap-up followed by M8 hardening on 2026-11-17,
 superseding the earlier acceptance-before-M8 sequencing preference. The bounded
 wrap-up is complete: `docs/exec-plans/active/M7_WRAPUP_HANDOFF.md`. M8 is the

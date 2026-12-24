@@ -1,12 +1,55 @@
 # Execution Plan — M7.4/M7.5 model acceptance follow-up
 
-**Status:** M7.4 prioritized. EventNet v2 pilot 01 evaluated. Candidate work blocked on qualifying evidence.
+**Status:** M7.4 prioritized. EventNet v2 transfer diagnostic complete. Candidate work blocked on qualifying evidence.
 **Owner:** agent/maintainer
 **Milestone:** M7
 **Started:** 2026-11-16
-**Last updated:** 2026-12-23
+**Last updated:** 2026-12-24
 
 ## Goal / authorization
+
+### EventNet v2 transfer diagnostic — 2026-12-24
+
+The maintainer requested trying the evidence already available. BATON's
+two repositories still report manual access. The three Q-Brake documentation
+requests still return HTTP 403. No new labeled drives were found in intake.
+Use the frozen [pilot 01](../../reference/EVENTNET_V2_PILOT_01.md) ONNX
+graphs and the already exposed [Zenodo trip 2](../../reference/EVENTNET_FEATURE_FEASIBILITY_V1.md)
+for one offline development diagnostic. The earlier qualification-only run
+and its pins stay unchanged. No new download of motion data, training,
+classification, threshold choice, production admission or device work.
+
+**Protocol fixed before running the graphs on this source.** Verify public
+file and model digests. Use native file x/y/z order without a vehicle-frame
+claim. Interpolate within 50 ms brackets on the common 100 Hz grid. Estimate
+each channel's mean and population SD from the first 60 s only. Skip 100 ms,
+then use six seconds of trailing history at a 100 ms stride. Standardize
+with the fixed warm-up statistics and map into pilot 01's input scale so
+the frozen graphs see standardized histories. This is a distribution-shift
+probe. It cannot convert linear into total acceleration. Reject shared raw
+support across the prediction boundary. Compare the next 100 ms mean with
+the preceding 100 ms mean and both ONNX forecasts using standardized MSE.
+
+Use the publisher clock convention. Only attribute a forecast if the whole
+target interval and its raw brackets are inside one annotation. Average each
+error and the standardized target mean-square magnitude per interval. Count
+how frequently a maneuver exceeds a non-aggressive interval in each measure
+(half credit for ties). Leave unannotated time unknown. No labels affect
+preprocessing, forecasting or selection. All intervals from this one driver
+remain exposed development evidence. Preserve v1 and both pilot 01 exports.
+
+- [x] Verify inputs, run the fixed comparison twice and check reproducibility.
+- [x] Test the time boundaries, scaling, missing evidence and integrity checks.
+- [x] Record aggregate results and remaining limits. Run the ML and repository checks.
+
+**Outcome.** [The replay](../../reference/EVENTNET_V2_TRANSFER_01.md)
+produced 5,807 forecasts. Standardized MSE was 0.27694 for persistence,
+0.56613 for float32 and 0.56559 for int8. Of 124 dependent pairs from
+35 annotations, both graphs ranked maneuvers higher in 99 and target
+energy did so in 100. No benefit over both simple comparisons emerged.
+Two reports matched byte for byte. Independent arithmetic reproduced the
+counts and errors. All 142 local ML tests passed. No new candidate or
+independently reviewed exposure resulted.
 
 ### EventNet v2 multi-dataset experiment — 2026-12-23
 

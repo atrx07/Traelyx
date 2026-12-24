@@ -1,0 +1,63 @@
+{
+  "acceptance": {
+    "calibration": null,
+    "device_benchmark": null,
+    "event_macro_f1": null,
+    "false_severe_per_hour": null,
+    "independent_drivers_evaluated": 0,
+    "native_parity": null,
+    "probability_drift": null,
+    "production_eligible": false
+  },
+  "code_sha256": {
+    "eventnet_v2_sources.py": "919ded1dc7537d444755dd55b99d59cdcef9b49b452397bc0208d8f288384879",
+    "eventnet_v2_transfer.py": "1a9935cb7975fb3d4e82e171c75defc37d2f5bc1889d77888466f4815717fddc",
+    "mobile_export.py": "e85222f0e68738db02ed1c748d2076fa9071c44d4e4391fee2baad1b9af8216d",
+    "qualify_eventnet_sources.py": "f65532d972d56c89b32cf142edc8c889f5ddf74270c7bc254e3087ac2851e9dd",
+    "stream_feasibility.py": "d5396e5e064f33fca9aa2bf6e97fc4d62d63f9475426a8500c0c21f618277bec"
+  },
+  "forecast_ticks": 10,
+  "forecasts": 5807,
+  "history_ticks": 600,
+  "int8_max_abs_difference_vs_fp32": 1.0358707904815674,
+  "labels_sha256": "c571d85471dc23fcbef51c301e322cc03ac2ada3894c5f65af3986fb80c1a6b7",
+  "pilot_report_sha256": "e53f38f0239d9a849d9c96b89d1826a6e8d606287b7e247a6f47a79bd5c87f3b",
+  "publisher_annotations": {
+    "covered_by_label": {
+      "aggressive acceleration": 6,
+      "aggressive braking": 6,
+      "aggressive lane change to the left": 4,
+      "aggressive lane change to the right": 6,
+      "aggressive left-turn": 4,
+      "aggressive right-turn": 5,
+      "non-aggressive event": 4
+    },
+    "covered_intervals": 35,
+    "fully_contained_targets": 1431,
+    "maneuver_rank_fraction": {
+      "fp32": 0.7983870967741935,
+      "int8": 0.7983870967741935,
+      "persistence": 0.49193548387096775,
+      "target_energy": 0.8064516129032258
+    },
+    "pairs": 124,
+    "publisher_intervals": 38,
+    "unassigned_targets": 4376
+  },
+  "rejected_shared_support": 0,
+  "role": "single_driver_exposed_development_only",
+  "runtime": {
+    "device": "cpu",
+    "numpy": "2.5.4",
+    "onnxruntime": "1.32.0"
+  },
+  "standardized_mse": {
+    "fp32": 0.566133992909899,
+    "int8": 0.5655934446120804,
+    "persistence": 0.276943812182037
+  },
+  "step_ns": 10000000,
+  "version": "eventnet-v2-transfer-01",
+  "warmup_ticks": 6000,
+  "zenodo_profile_sha256": "270493500b6f17831e9c72aff6caad3179952915d4e09f3008f109d40218961c"
+}
