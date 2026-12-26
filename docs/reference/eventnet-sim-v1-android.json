@@ -1,0 +1,196 @@
+{
+  "abi_executed": "x86_64",
+  "android_sources_sha256": {
+    "ml/android-benchmark/build.gradle": "115285d1e6118e70ff794a794d7730d806b6200d767328b3d2dcf8f7e3b96dd3",
+    "ml/android-benchmark/settings.gradle": "4c839d1a739691967d785fb89763b9034cef68ad1f894adbb93d86d6496bf3e3",
+    "ml/android-benchmark/src/main/AndroidManifest.xml": "94e33b8ff086a4cf404cc6ad801fd3a30fa865785a63c518e788af472ddb94d0",
+    "ml/android-benchmark/src/main/java/io/github/atrx07/traelyx/mlbenchmark/BenchmarkInstrumentation.java": "c87b515274b9a1f5f682695439dffdc5dadce845c857002ac901683b23277ffe",
+    "ml/android-benchmark/src/main/java/io/github/atrx07/traelyx/mlbenchmark/BenchmarkMath.java": "a093459486ed0fd7e791eaba746cfd444f2045f095160fcc7039db8e22aa19e4",
+    "ml/android-benchmark/src/main/res/xml/no_backup.xml": "ff0d88626958c813576dd881606c697f34955038af74b28c76edba9625a1f40d",
+    "ml/verify_mobile_apk.py": "4a1651e97979b1c44b93ac629996bb6b7b3dc37ac9cdc4d30b8ac9b15f213c86"
+  },
+  "api_level": 37,
+  "battery_drain_per_hour": null,
+  "benchmark_uninstall_verified": true,
+  "harness": "self-targeting, CPU only, sequential, FP32 first, threads 1/1, no sensors or recorder",
+  "host_report_sha256": "492e0c2a39e9e43e5948e7ccc0915432f7d855aee57b0bcf59dcd7214a6afdf8",
+  "packages": {
+    "arm64-v8a": {
+      "apk_bytes": 37366846,
+      "apk_sha256": "4923d2a49ea2a7d5b516be301e74dc85946c6c36c5ceaac3dc3c4ff8f232d225",
+      "fixtures_sha256": "d59e13e951cbdc93624bd6e2b41f9c0a914bff0463e371016c1d0ec63eedc410",
+      "native_bytes": {
+        "lib/arm64-v8a/libonnxruntime.so": 36307776,
+        "lib/arm64-v8a/libonnxruntime4j_jni.so": 91808
+      },
+      "package": "io.github.atrx07.traelyx.mlbenchmark",
+      "permissions": [],
+      "providers": []
+    },
+    "x86_64": {
+      "apk_bytes": 46014032,
+      "apk_sha256": "a41ef73262373c60089fbe6aa1ad70f98d43316c2ea25b580f7c21541d38c706",
+      "fixtures_sha256": "d59e13e951cbdc93624bd6e2b41f9c0a914bff0463e371016c1d0ec63eedc410",
+      "native_bytes": {
+        "lib/x86_64/libonnxruntime.so": 44970176,
+        "lib/x86_64/libonnxruntime4j_jni.so": 88248
+      },
+      "package": "io.github.atrx07.traelyx.mlbenchmark",
+      "permissions": [],
+      "providers": []
+    }
+  },
+  "physical_phone": false,
+  "production_eligible": false,
+  "role": "generated_emulator_only",
+  "trials": [
+    {
+      "all_parity_gates_pass": true,
+      "baseline_pss_kib": 29652,
+      "runtime_initialization_ms": 46.990934,
+      "variants": {
+        "fp32": {
+          "cold_session_ms": 12.157416,
+          "first_inference_ms": 1.162348,
+          "java_heap_used_bytes": 16049504,
+          "max_logit_error": 0,
+          "max_probability_error": 0,
+          "model_bytes": 9382,
+          "model_sha256": "bd8e8294fd5a67eee5875352bb6b2d6269afb2d1db30a99165d9383d8fe4dfc3",
+          "native_heap_allocated_bytes": 14856656,
+          "session_pss_kib": 70983,
+          "warm_iterations": 10000,
+          "warm_max_ms": 0.877888,
+          "warm_median_ms": 0.020209,
+          "warm_p95_ms": 0.043396,
+          "warm_process_cpu_ms": 261,
+          "warm_process_cpu_percent_one_core": 100.08726727711489,
+          "warm_thread_cpu_ms": 253.176898,
+          "warm_thread_cpu_us_per_inference": 25.3176898,
+          "warm_wall_ms": 260.772431,
+          "warmup_iterations": 200
+        },
+        "int8": {
+          "cold_session_ms": 1.554247,
+          "first_inference_ms": 0.171329,
+          "java_heap_used_bytes": 26228736,
+          "max_logit_error": 0,
+          "max_probability_error": 0,
+          "model_bytes": 8456,
+          "model_sha256": "fc0246749675241c376d5b94f47f7d57e6455e106e2e624220da663557b79e5a",
+          "native_heap_allocated_bytes": 14888704,
+          "session_pss_kib": 81216,
+          "warm_iterations": 10000,
+          "warm_max_ms": 0.766902,
+          "warm_median_ms": 0.028307,
+          "warm_p95_ms": 0.04306,
+          "warm_process_cpu_ms": 311,
+          "warm_process_cpu_percent_one_core": 96.89844889885818,
+          "warm_thread_cpu_ms": 311.341759,
+          "warm_thread_cpu_us_per_inference": 31.134175900000002,
+          "warm_wall_ms": 320.95457,
+          "warmup_iterations": 200
+        }
+      }
+    },
+    {
+      "all_parity_gates_pass": true,
+      "baseline_pss_kib": 29166,
+      "runtime_initialization_ms": 48.496172,
+      "variants": {
+        "fp32": {
+          "cold_session_ms": 22.176703,
+          "first_inference_ms": 0.710409,
+          "java_heap_used_bytes": 16016736,
+          "max_logit_error": 0,
+          "max_probability_error": 0,
+          "model_bytes": 9382,
+          "model_sha256": "bd8e8294fd5a67eee5875352bb6b2d6269afb2d1db30a99165d9383d8fe4dfc3",
+          "native_heap_allocated_bytes": 14847456,
+          "session_pss_kib": 70542,
+          "warm_iterations": 10000,
+          "warm_max_ms": 1.056703,
+          "warm_median_ms": 0.020671,
+          "warm_p95_ms": 0.044575,
+          "warm_process_cpu_ms": 274,
+          "warm_process_cpu_percent_one_core": 99.09746800182542,
+          "warm_thread_cpu_ms": 266.7078,
+          "warm_thread_cpu_us_per_inference": 26.67078,
+          "warm_wall_ms": 276.49546,
+          "warmup_iterations": 200
+        },
+        "int8": {
+          "cold_session_ms": 1.563937,
+          "first_inference_ms": 0.212928,
+          "java_heap_used_bytes": 26195968,
+          "max_logit_error": 0,
+          "max_probability_error": 0,
+          "model_bytes": 8456,
+          "model_sha256": "fc0246749675241c376d5b94f47f7d57e6455e106e2e624220da663557b79e5a",
+          "native_heap_allocated_bytes": 14879504,
+          "session_pss_kib": 80855,
+          "warm_iterations": 10000,
+          "warm_max_ms": 1.534175,
+          "warm_median_ms": 0.028786,
+          "warm_p95_ms": 0.047056,
+          "warm_process_cpu_ms": 330,
+          "warm_process_cpu_percent_one_core": 98.1930403641417,
+          "warm_thread_cpu_ms": 330.369791,
+          "warm_thread_cpu_us_per_inference": 33.0369791,
+          "warm_wall_ms": 336.072698,
+          "warmup_iterations": 200
+        }
+      }
+    },
+    {
+      "all_parity_gates_pass": true,
+      "baseline_pss_kib": 29374,
+      "runtime_initialization_ms": 56.471238,
+      "variants": {
+        "fp32": {
+          "cold_session_ms": 10.780971,
+          "first_inference_ms": 1.748054,
+          "java_heap_used_bytes": 16049504,
+          "max_logit_error": 0,
+          "max_probability_error": 0,
+          "model_bytes": 9382,
+          "model_sha256": "bd8e8294fd5a67eee5875352bb6b2d6269afb2d1db30a99165d9383d8fe4dfc3",
+          "native_heap_allocated_bytes": 14856592,
+          "session_pss_kib": 70812,
+          "warm_iterations": 10000,
+          "warm_max_ms": 6.187527,
+          "warm_median_ms": 0.028035,
+          "warm_p95_ms": 0.07455,
+          "warm_process_cpu_ms": 370,
+          "warm_process_cpu_percent_one_core": 95.24683710803285,
+          "warm_thread_cpu_ms": 332.17649,
+          "warm_thread_cpu_us_per_inference": 33.217649,
+          "warm_wall_ms": 388.464343,
+          "warmup_iterations": 200
+        },
+        "int8": {
+          "cold_session_ms": 1.257034,
+          "first_inference_ms": 0.145524,
+          "java_heap_used_bytes": 26228736,
+          "max_logit_error": 0,
+          "max_probability_error": 0,
+          "model_bytes": 8456,
+          "model_sha256": "fc0246749675241c376d5b94f47f7d57e6455e106e2e624220da663557b79e5a",
+          "native_heap_allocated_bytes": 14888768,
+          "session_pss_kib": 81049,
+          "warm_iterations": 10000,
+          "warm_max_ms": 2.755407,
+          "warm_median_ms": 0.02852,
+          "warm_p95_ms": 0.045014,
+          "warm_process_cpu_ms": 312,
+          "warm_process_cpu_percent_one_core": 94.90737519280913,
+          "warm_thread_cpu_ms": 311.315332,
+          "warm_thread_cpu_us_per_inference": 31.1315332,
+          "warm_wall_ms": 328.741575,
+          "warmup_iterations": 200
+        }
+      }
+    }
+  ],
+  "version": "eventnet-sim-v1"
+}

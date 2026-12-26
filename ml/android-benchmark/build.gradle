@@ -4,17 +4,25 @@ def repositoryRoot = rootDir.toPath().resolve('../..').normalize().toFile()
 def runtimeAar = new File(repositoryRoot, '.dart_tool/m7-runtime-review/onnxruntime-android-1.32.0.aar')
 def assetPath = providers.gradleProperty('exportDir').orElse('../checkpoints/mobile-source-v1-20261114')
 def exportAssets = file(assetPath.get())
+def syntheticAbi = providers.gradleProperty('syntheticAbi').orNull
+def simulated = syntheticAbi != null
+if (simulated && (!(syntheticAbi in ['arm64-v8a', 'x86_64']) || !providers.gradleProperty('exportDir').isPresent())) {
+    throw new GradleException('Synthetic mode requires an explicit verified export and arm64-v8a or x86_64')
+}
+def experimentVersion = simulated ? 'eventnet-sim-v1' : 'eventnet-onnx-mobile-v1'
 
 android {
     namespace 'io.github.atrx07.traelyx.mlbenchmark'
     compileSdk 36
+    buildFeatures { buildConfig = true }
     defaultConfig {
         applicationId 'io.github.atrx07.traelyx.mlbenchmark'
         minSdk 24
         targetSdk 36
         versionCode 1
-        versionName 'eventnet-onnx-mobile-v1'
-        ndk { abiFilters 'arm64-v8a' }
+        versionName experimentVersion
+        buildConfigField 'boolean', 'SIMULATED', simulated.toString()
+        ndk { abiFilters (syntheticAbi ?: 'arm64-v8a') }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     sourceSets.main.assets.srcDirs = [layout.buildDirectory.dir('verified-assets')]
@@ -31,8 +39,14 @@ tasks.register('verifyExperimentInputs') {
         def fixtureFile = new File(exportAssets, 'fixtures.json')
         if (!fixtureFile.isFile() || fixtureFile.length() > 100000) throw new GradleException('Bounded generated fixtures required')
         def fixtures = new groovy.json.JsonSlurper().parse(fixtureFile)
-        if (fixtures.version != 'eventnet-onnx-mobile-v1' || fixtures.fixture_origin != 'generated_not_sensors_or_recorded_tasks') {
+        if (fixtures.version != experimentVersion || fixtures.fixture_origin != 'generated_not_sensors_or_recorded_tasks'
+                || fixtures.shape != (simulated ? [1, 4, 600] : [1, 6, 7]) || fixtures.cases.size() != 8) {
             throw new GradleException('Only generated experimental inputs allowed')
+        }
+        if (simulated && (fixtures.production_eligible != false ||
+                !(fixtures.quantization in ['weight_only_s8', 'static_s8s8']) ||
+                fixtures.classes != ['background', 'acceleration', 'braking', 'left', 'right', 'bump'])) {
+            throw new GradleException('Invalid simulation contract')
         }
         def out = layout.buildDirectory.dir('verified-assets').get().asFile
         delete(out)

@@ -32,6 +32,9 @@ public final class BenchmarkInstrumentation extends Instrumentation {
     private static final String PACKAGE = "io.github.atrx07.traelyx.mlbenchmark";
     private static final int WARMUP = 200;
     private static final int ITERATIONS = 10000;
+    private static final int CHANNELS = BuildConfig.SIMULATED ? 4 : 6;
+    private static final int TICKS = BuildConfig.SIMULATED ? 600 : 7;
+    private static final int CLASSES = BuildConfig.SIMULATED ? 6 : 4;
 
     @Override public void onCreate(Bundle arguments) {
         super.onCreate(arguments);
@@ -56,12 +59,19 @@ public final class BenchmarkInstrumentation extends Instrumentation {
             }
             byte[] fixtureBytes = asset(context, "fixtures.json", 100000);
             JSONObject fixtures = new JSONObject(new String(fixtureBytes, java.nio.charset.StandardCharsets.UTF_8));
-            if (!"eventnet-onnx-mobile-v1".equals(fixtures.getString("version"))
+            String shape = BuildConfig.SIMULATED ? "[1,4,600]" : "[1,6,7]";
+            if (!BuildConfig.VERSION_NAME.equals(fixtures.getString("version"))
                     || !"generated_not_sensors_or_recorded_tasks".equals(fixtures.getString("fixture_origin"))
-                    || !"[1,6,7]".equals(fixtures.getJSONArray("shape").toString())
+                    || !shape.equals(fixtures.getJSONArray("shape").toString())
                     || fixtures.getJSONArray("cases").length() != 8) throw new SecurityException("Fixture contract mismatch");
             JSONObject report = new JSONObject();
-            report.put("version", "eventnet-onnx-mobile-v1");
+            report.put("version", BuildConfig.VERSION_NAME);
+            if (BuildConfig.SIMULATED) {
+                if (fixtures.getBoolean("production_eligible") || fixtures.getJSONArray("classes").length() != CLASSES) {
+                    throw new SecurityException("Synthetic benchmark only");
+                }
+                report.put("quantization", fixtures.getString("quantization"));
+            }
             report.put("production_eligible", false);
             report.put("quantized_numerical_gate_pass", fixtures.getBoolean("quantized_numerical_gate_pass"));
             report.put("fixtures_sha256", sha256(fixtureBytes));
@@ -83,7 +93,7 @@ public final class BenchmarkInstrumentation extends Instrumentation {
             report.put("variants", variants);
             report.put("battery_after", battery(context));
             report.put("battery_drain_per_hour", JSONObject.NULL);
-            report.put("battery_limitation", "Short USB-connected busy-loop benchmark; no production battery estimate");
+            report.put("battery_limitation", "Short busy-loop benchmark; no production battery estimate");
             report.put("measurement_scope", "Java/JNI CPU inference including output extraction/close; no recording, I/O or sensor workload in warm loop");
             report.put("all_parity_gates_pass", true);
             File output = new File(context.getFilesDir(), "result.json");
@@ -127,19 +137,21 @@ public final class BenchmarkInstrumentation extends Instrumentation {
                         float[] actual = infer(session, tensor);
                         if (i == 0) result.put("first_inference_ms", (SystemClock.elapsedRealtimeNanos() - firstStart) / 1e6);
                         JSONArray reference = sample.getJSONObject("references").getJSONArray(kind);
-                        float[] expected = new float[4];
-                        for (int j = 0; j < 4; j++) {
+                        if (reference.length() != CLASSES) throw new IllegalArgumentException();
+                        float[] expected = new float[CLASSES];
+                        for (int j = 0; j < CLASSES; j++) {
                             expected[j] = (float) reference.getDouble(j);
                             maxLogit = Math.max(maxLogit, Math.abs(actual[j] - reference.getDouble(j)));
                         }
-                        double[] probabilities = BenchmarkMath.probabilities(actual, temperature);
-                        double[] referenceProbabilities = BenchmarkMath.probabilities(expected, temperature);
-                        for (int j = 0; j < 4; j++) maxProbability = Math.max(maxProbability, Math.abs(probabilities[j] - referenceProbabilities[j]));
+                        double[] probabilities = BenchmarkMath.probabilities(actual, temperature, CLASSES);
+                        double[] referenceProbabilities = BenchmarkMath.probabilities(expected, temperature, CLASSES);
+                        for (int j = 0; j < CLASSES; j++) maxProbability = Math.max(maxProbability, Math.abs(probabilities[j] - referenceProbabilities[j]));
                     }
                 }
                 JSONObject gates = fixtures.getJSONObject("gates");
-                if (maxLogit > gates.getDouble("android_max_logit_error")
-                        || maxProbability > gates.getDouble("android_max_probability_error")) throw new IllegalStateException("Native parity failed");
+                if (gates.getDouble("android_max_logit_error") != 1e-3
+                        || gates.getDouble("android_max_probability_error") != 1e-4
+                        || maxLogit > 1e-3 || maxProbability > 1e-4) throw new IllegalStateException("Native parity failed");
                 result.put("max_logit_error", maxLogit);
                 result.put("max_probability_error", maxProbability);
                 // Fixed generated input, reused direct buffer; inference results are always closed.
@@ -177,21 +189,22 @@ public final class BenchmarkInstrumentation extends Instrumentation {
     }
 
     private static OnnxTensor tensor(OrtEnvironment environment, JSONArray values) throws Exception {
-        if (values.length() != 42) throw new IllegalArgumentException();
-        FloatBuffer data = ByteBuffer.allocateDirect(42 * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-        for (int i = 0; i < 42; i++) {
+        int size = CHANNELS * TICKS;
+        if (values.length() != size) throw new IllegalArgumentException();
+        FloatBuffer data = ByteBuffer.allocateDirect(size * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        for (int i = 0; i < size; i++) {
             double value = values.getDouble(i);
             if (!Double.isFinite(value) || Math.abs(value) > 1e9) throw new IllegalArgumentException();
             data.put((float) value);
         }
         data.rewind();
-        return OnnxTensor.createTensor(environment, data, new long[]{1, 6, 7});
+        return OnnxTensor.createTensor(environment, data, new long[]{1, CHANNELS, TICKS});
     }
 
     private static float[] infer(OrtSession session, OnnxTensor input) throws Exception {
         try (OrtSession.Result output = session.run(Collections.singletonMap("features", input))) {
             float[][] logits = (float[][]) output.get(0).getValue();
-            if (logits.length != 1 || logits[0].length != 4) throw new IllegalArgumentException();
+            if (logits.length != 1 || logits[0].length != CLASSES) throw new IllegalArgumentException();
             for (float value : logits[0]) if (!Float.isFinite(value)) throw new IllegalArgumentException();
             return logits[0];
         }

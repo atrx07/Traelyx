@@ -137,3 +137,13 @@ The [transfer diagnostic](../docs/reference/EVENTNET_V2_TRANSFER_01.md)
 replays the frozen forecast on an already exposed Zenodo development trip
 and compares it with persistence and direct motion strength. It fits no
 event classifier. Tests use generated data only.
+
+## Synthetic mobile classifier
+
+Run `python -m ml.sim_experiment --run-name local-a` in the pinned mobile
+environment. This trains from scratch, calibrates and selects an export
+using disjoint simulated groups. It reads no trips or pretrained weights.
+Run `python -m unittest tests.tool.test_sim_experiment` for generated-only
+checks. The [protocol and results](../docs/reference/EVENTNET_SIM_V1.md)
+describe how to verify both Android targets and interpret the selected
+int8 weight format. The production model remains disabled.

@@ -62,6 +62,15 @@ jobs:
           python -m pip check
           python -W error::ResourceWarning -m unittest tests.tool.test_mobile_export tests.tool.test_mobile_apk tests.tool.test_eventnet_v2 tests.tool.test_eventnet_v2_transfer
           python -m ml.mobile_smoke .dart_tool/mobile-ci-assets
+      - name: Test generated motion and reproduce synthetic exports
+        run: |
+          python -W error::ResourceWarning -m unittest tests.tool.test_sim_experiment
+          python -m ml.sim_experiment --run-name ci-a
+          python -m ml.sim_experiment --run-name ci-b
+          for file in report.json checkpoint.json fixtures.json eventnet-fp32.onnx eventnet-int8.onnx; do
+            cmp "ml/checkpoints/eventnet-sim-v1-ci-a/$file" "ml/checkpoints/eventnet-sim-v1-ci-b/$file"
+          done
+          python -c "import json, pathlib; r=json.loads(pathlib.Path('ml/checkpoints/eventnet-sim-v1-ci-a/report.json').read_bytes()); assert r['synthetic_numerical_pass'] and not r['production_eligible']"
       - name: Set up Java for isolated benchmark
         uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
         with:
@@ -107,6 +116,15 @@ jobs:
           apk=ml/android-benchmark/build/outputs/apk/debug/TraelyxMlBenchmark-debug.apk
           "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > .dart_tool/mobile-manifest.xml
           python -m ml.verify_mobile_apk "$apk" .dart_tool/mobile-manifest.xml
+      - name: Verify synthetic benchmark packaging on both ABIs
+        run: |
+          for abi in arm64-v8a x86_64; do
+            "$TRAELYX_MOBILE_GRADLE" -p ml/android-benchmark -PsyntheticAbi="$abi" \
+              -PexportDir="$GITHUB_WORKSPACE/ml/checkpoints/eventnet-sim-v1-ci-a" assembleDebug lintDebug --no-daemon
+            apk=ml/android-benchmark/build/outputs/apk/debug/TraelyxMlBenchmark-debug.apk
+            "$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest print "$apk" > .dart_tool/sim-manifest.xml
+            python -m ml.verify_mobile_apk "$apk" .dart_tool/sim-manifest.xml --synthetic-abi "$abi"
+          done
       - name: Build lint and verify isolated synchronization pilot
         run: |
           "$TRAELYX_MOBILE_GRADLE" -p ml/android-sync-pilot assembleDebug assembleDebugAndroidTest lintDebug --no-daemon

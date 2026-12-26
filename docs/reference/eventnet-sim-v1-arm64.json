@@ -1,0 +1,203 @@
+{
+  "abi_executed": "arm64-v8a",
+  "android_package_report_sha256": "0fd1c85bb031f190a9f19c61582dcec1114ca9975d67ac1147477875275dafb2",
+  "api_level": 34,
+  "apk_sha256": "4923d2a49ea2a7d5b516be301e74dc85946c6c36c5ceaac3dc3c4ff8f232d225",
+  "battery_drain_per_hour": null,
+  "benchmark_absent_before_and_after": true,
+  "core_apk_snapshot_unchanged": true,
+  "device_family": "TECNO LH8n",
+  "fixtures_sha256": "d59e13e951cbdc93624bd6e2b41f9c0a914bff0463e371016c1d0ec63eedc410",
+  "production_eligible": false,
+  "quantization": "weight_only_s8",
+  "role": "synthetic_only_physical_benchmark",
+  "runtime_version": "1.32.0",
+  "sensor_workload": false,
+  "trials": [
+    {
+      "all_parity_gates_pass": true,
+      "baseline_pss_kib": 26949,
+      "battery_after": {
+        "level": 21,
+        "plugged": 2,
+        "status": 2,
+        "temperature_tenths_c": 340
+      },
+      "battery_before": {
+        "level": 21,
+        "plugged": 2,
+        "status": 2,
+        "temperature_tenths_c": 340
+      },
+      "runtime_initialization_ms": 61.518384,
+      "variants": {
+        "fp32": {
+          "cold_session_ms": 11.891154,
+          "first_inference_ms": 1.443154,
+          "java_heap_used_bytes": 15889632,
+          "max_logit_error": 3.814697265625e-06,
+          "max_probability_error": 1.6886912646008057e-08,
+          "model_bytes": 9382,
+          "model_sha256": "bd8e8294fd5a67eee5875352bb6b2d6269afb2d1db30a99165d9383d8fe4dfc3",
+          "native_heap_allocated_bytes": 15640656,
+          "session_pss_kib": 64316,
+          "warm_iterations": 10000,
+          "warm_max_ms": 16.222154,
+          "warm_median_ms": 0.142077,
+          "warm_p95_ms": 0.278231,
+          "warm_process_cpu_ms": 1745,
+          "warm_process_cpu_percent_one_core": 103.0468432359582,
+          "warm_thread_cpu_ms": 1642.646164,
+          "warm_thread_cpu_us_per_inference": 164.26461640000002,
+          "warm_wall_ms": 1693.404616,
+          "warmup_iterations": 200
+        },
+        "int8": {
+          "cold_session_ms": 3.903692,
+          "first_inference_ms": 0.408308,
+          "java_heap_used_bytes": 26064768,
+          "max_logit_error": 7.62939453125e-06,
+          "max_probability_error": 1.8990712918887098e-08,
+          "model_bytes": 8456,
+          "model_sha256": "fc0246749675241c376d5b94f47f7d57e6455e106e2e624220da663557b79e5a",
+          "native_heap_allocated_bytes": 15676896,
+          "session_pss_kib": 72467,
+          "warm_iterations": 10000,
+          "warm_max_ms": 3.64377,
+          "warm_median_ms": 0.176692,
+          "warm_p95_ms": 0.257769,
+          "warm_process_cpu_ms": 1827,
+          "warm_process_cpu_percent_one_core": 98.56268453998108,
+          "warm_thread_cpu_ms": 1824.229837,
+          "warm_thread_cpu_us_per_inference": 182.4229837,
+          "warm_wall_ms": 1853.642693,
+          "warmup_iterations": 200
+        }
+      }
+    },
+    {
+      "all_parity_gates_pass": true,
+      "baseline_pss_kib": 25660,
+      "battery_after": {
+        "level": 21,
+        "plugged": 2,
+        "status": 2,
+        "temperature_tenths_c": 340
+      },
+      "battery_before": {
+        "level": 21,
+        "plugged": 2,
+        "status": 2,
+        "temperature_tenths_c": 340
+      },
+      "runtime_initialization_ms": 52.152,
+      "variants": {
+        "fp32": {
+          "cold_session_ms": 16.772692,
+          "first_inference_ms": 1.410154,
+          "java_heap_used_bytes": 16446688,
+          "max_logit_error": 3.814697265625e-06,
+          "max_probability_error": 1.6886912646008057e-08,
+          "model_bytes": 9382,
+          "model_sha256": "bd8e8294fd5a67eee5875352bb6b2d6269afb2d1db30a99165d9383d8fe4dfc3",
+          "native_heap_allocated_bytes": 15642048,
+          "session_pss_kib": 64206,
+          "warm_iterations": 10000,
+          "warm_max_ms": 1.233231,
+          "warm_median_ms": 0.149539,
+          "warm_p95_ms": 0.249231,
+          "warm_process_cpu_ms": 1640,
+          "warm_process_cpu_percent_one_core": 100.40847219553609,
+          "warm_thread_cpu_ms": 1620.555867,
+          "warm_thread_cpu_us_per_inference": 162.05558670000002,
+          "warm_wall_ms": 1633.328308,
+          "warmup_iterations": 200
+        },
+        "int8": {
+          "cold_session_ms": 4.018461,
+          "first_inference_ms": 0.382769,
+          "java_heap_used_bytes": 26621824,
+          "max_logit_error": 7.62939453125e-06,
+          "max_probability_error": 1.8990712918887098e-08,
+          "model_bytes": 8456,
+          "model_sha256": "fc0246749675241c376d5b94f47f7d57e6455e106e2e624220da663557b79e5a",
+          "native_heap_allocated_bytes": 15678096,
+          "session_pss_kib": 72633,
+          "warm_iterations": 10000,
+          "warm_max_ms": 0.465924,
+          "warm_median_ms": 0.129307,
+          "warm_p95_ms": 0.174154,
+          "warm_process_cpu_ms": 1336,
+          "warm_process_cpu_percent_one_core": 99.13914247212256,
+          "warm_thread_cpu_ms": 1336.216786,
+          "warm_thread_cpu_us_per_inference": 133.6216786,
+          "warm_wall_ms": 1347.600924,
+          "warmup_iterations": 200
+        }
+      }
+    },
+    {
+      "all_parity_gates_pass": true,
+      "baseline_pss_kib": 26095,
+      "battery_after": {
+        "level": 21,
+        "plugged": 2,
+        "status": 2,
+        "temperature_tenths_c": 340
+      },
+      "battery_before": {
+        "level": 21,
+        "plugged": 2,
+        "status": 2,
+        "temperature_tenths_c": 340
+      },
+      "runtime_initialization_ms": 47.143308,
+      "variants": {
+        "fp32": {
+          "cold_session_ms": 11.254769,
+          "first_inference_ms": 1.276307,
+          "java_heap_used_bytes": 16544992,
+          "max_logit_error": 3.814697265625e-06,
+          "max_probability_error": 1.6886912646008057e-08,
+          "model_bytes": 9382,
+          "model_sha256": "bd8e8294fd5a67eee5875352bb6b2d6269afb2d1db30a99165d9383d8fe4dfc3",
+          "native_heap_allocated_bytes": 15633184,
+          "session_pss_kib": 64238,
+          "warm_iterations": 10000,
+          "warm_max_ms": 0.284538,
+          "warm_median_ms": 0.117231,
+          "warm_p95_ms": 0.166153,
+          "warm_process_cpu_ms": 1246,
+          "warm_process_cpu_percent_one_core": 100.67964041750906,
+          "warm_thread_cpu_ms": 1228.031302,
+          "warm_thread_cpu_us_per_inference": 122.80313019999998,
+          "warm_wall_ms": 1237.588846,
+          "warmup_iterations": 200
+        },
+        "int8": {
+          "cold_session_ms": 3.66923,
+          "first_inference_ms": 0.392,
+          "java_heap_used_bytes": 26720128,
+          "max_logit_error": 7.62939453125e-06,
+          "max_probability_error": 1.8990712918887098e-08,
+          "model_bytes": 8456,
+          "model_sha256": "fc0246749675241c376d5b94f47f7d57e6455e106e2e624220da663557b79e5a",
+          "native_heap_allocated_bytes": 15669120,
+          "session_pss_kib": 72758,
+          "warm_iterations": 10000,
+          "warm_max_ms": 0.384077,
+          "warm_median_ms": 0.118077,
+          "warm_p95_ms": 0.164692,
+          "warm_process_cpu_ms": 1233,
+          "warm_process_cpu_percent_one_core": 99.2190238877332,
+          "warm_thread_cpu_ms": 1232.558617,
+          "warm_thread_cpu_us_per_inference": 123.25586170000001,
+          "warm_wall_ms": 1242.705231,
+          "warmup_iterations": 200
+        }
+      }
+    }
+  ],
+  "usb_powered": true,
+  "version": "eventnet-sim-v1"
+}

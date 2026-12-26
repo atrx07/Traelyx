@@ -7,7 +7,12 @@ public final class BenchmarkMath {
     private BenchmarkMath() {}
 
     public static double[] probabilities(float[] logits, double temperature) {
-        if (logits.length != 4 || !Double.isFinite(temperature) || temperature < .1 || temperature > 100) {
+        return probabilities(logits, temperature, 4);
+    }
+
+    public static double[] probabilities(float[] logits, double temperature, int classes) {
+        if ((classes != 4 && classes != 6) || logits.length != classes
+                || !Double.isFinite(temperature) || temperature < .1 || temperature > 100) {
             throw new IllegalArgumentException("Invalid probability contract");
         }
         double maximum = Double.NEGATIVE_INFINITY;
@@ -15,10 +20,10 @@ public final class BenchmarkMath {
             if (!Float.isFinite(value)) throw new IllegalArgumentException("Nonfinite logit");
             maximum = Math.max(maximum, value / temperature);
         }
-        double[] result = new double[4];
+        double[] result = new double[classes];
         double sum = 0;
-        for (int i = 0; i < 4; i++) { result[i] = Math.exp(logits[i] / temperature - maximum); sum += result[i]; }
-        for (int i = 0; i < 4; i++) result[i] /= sum;
+        for (int i = 0; i < classes; i++) { result[i] = Math.exp(logits[i] / temperature - maximum); sum += result[i]; }
+        for (int i = 0; i < classes; i++) result[i] /= sum;
         return result;
     }
 

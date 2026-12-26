@@ -11,6 +11,11 @@ public final class MobileBenchmarkMathTest {
         if (BenchmarkMath.percentile(new long[]{5_000_000, 1_000_000, 3_000_000}, .95) != 5) throw new AssertionError("Nearest rank p95");
         reject(() -> BenchmarkMath.probabilities(new float[]{Float.NaN, 0, 0, 0}, 1));
         reject(() -> BenchmarkMath.probabilities(new float[]{0, 0, 0, 0}, 0));
+        double[] sim = BenchmarkMath.probabilities(new float[]{0, 0, 0, 0, 0, 10000}, 1, 6);
+        if (sim.length != 6 || sim[5] != 1 || sim[0] != 0) throw new AssertionError("Six-class softmax");
+        reject(() -> BenchmarkMath.probabilities(new float[6], 1));
+        reject(() -> BenchmarkMath.probabilities(new float[4], 1, 6));
+        reject(() -> BenchmarkMath.probabilities(new float[5], 1, 5));
         reject(() -> BenchmarkMath.percentile(new long[0], .5));
         reject(() -> BenchmarkMath.percentile(new long[]{-1}, .5));
         System.out.println("Mobile numeric helper checks passed");

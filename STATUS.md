@@ -11,6 +11,12 @@ on 2026-12-21. M7.4 is blocked on qualifying independent evaluation evidence.
 M7.5 remains dependent on an accepted model. See the
 [M7 acceptance plan](docs/exec-plans/active/M7_EVENTNET_ACCEPTANCE_FOLLOWUP.md).
 
+The [synthetic M7.4 benchmark](docs/reference/EVENTNET_SIM_V1.md) reproduced
+on 2026-12-26. Int8 weight storage with float computation passed synthetic
+numerical checks, three Android emulator and three physical ARM64 trials.
+Static int8 failed. Native input quality, sustained battery cost and
+real-drive acceptance remain open.
+
 [EventNet v2 pilot 01](docs/reference/EVENTNET_V2_PILOT_01.md) reproduced
 on 2026-12-23. The InterestingITS motion forecast lost to persistence on
 184 development windows. BATON and Q-Brake contributed metadata only.

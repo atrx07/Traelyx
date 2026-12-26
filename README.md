@@ -53,6 +53,11 @@ and mounted/vehicle/OEM acceptance carries forward; vehicle work stays deferred.
 M7.1–M7.3 are complete at the experimental level. M7.4 export tooling and three isolated phone benchmarks are recorded; float and native parity pass, but the prescribed int8 artifact fails probability drift (0.0509469 >0.05) and remains rejected. Its graph is larger than float32 and has no consistent speed advantage. All 63 local Python tests and all four [source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/43611844686) pass, including standalone APK/privacy checks and full app builds. M7.4 numerical acceptance remains blocked, with no app integration or promotion. Battery, severe/normal truth and M6.8 physical/vehicle gates remain open. See [aggregate evidence](docs/reference/eventnet-mobile-v1-result.json) and [protocol](docs/reference/EVENTNET_MOBILE_V1.md).
 See [ML tooling](ml/README.md) and the [M7 plan](docs/exec-plans/active/M7_ML_COMMENTARY.md).
 
+The separate [M7.4 synthetic benchmark](docs/reference/EVENTNET_SIM_V1.md)
+passed numerical, emulator and physical ARM64 parity checks using int8 weights with float
+computation. Static int8 failed. No real-world acceptance or app activation
+follows from the generated examples.
+
 The M7.5 provider/audit/fallback foundation is implemented and validated with
 501 app-native tests, 19 targeted Flutter tests and all four
 [source CI jobs](https://github.com/atrx07/Traelyx/actions/runs/43615278473).

@@ -10,6 +10,12 @@ candidate requires compatible sensor data, independent labels and locked
 driver-held-out evaluation groups. M7.5 depends on M7.4 acceptance. The staged
 M8.10 candidate remains under the distribution hold.
 
+Keep [the synthetic benchmark](docs/reference/EVENTNET_SIM_V1.md) for regression.
+The standalone ARM64 check passed on generated inputs. Evaluate a future
+eligible classifier with the native quality sidecar and measure the full
+recording workload. Preserve the static int8 failure and separate weight-only
+result. Neither supplies independent labels or reviewed ordinary hours.
+
 After [EventNet v2 pilot 01](docs/reference/EVENTNET_V2_PILOT_01.md),
 the immediate research blockers are authorized BATON training signals
 and readable Q-Brake acquisition and calibration evidence. Keep the

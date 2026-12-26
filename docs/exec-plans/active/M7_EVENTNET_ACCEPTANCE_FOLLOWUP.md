@@ -1,12 +1,80 @@
 # Execution Plan — M7.4/M7.5 model acceptance follow-up
 
-**Status:** M7.4 prioritized. EventNet v2 transfer diagnostic complete. Candidate work blocked on qualifying evidence.
+**Status:** M7.4 synthetic benchmark complete. Field acceptance blocked on qualifying evidence.
 **Owner:** agent/maintainer
 **Milestone:** M7
 **Started:** 2026-11-16
-**Last updated:** 2026-12-24
+**Last updated:** 2026-12-26
 
 ## Goal / authorization
+
+### Synthetic-only EventNet mobile experiment — 2026-12-24
+
+The maintainer authorized advancing M7.4 without external datasets. Use the
+existing isolated ML environment and permission-free Android benchmark.
+Preserve all earlier artifacts and decisions. No trip imports, pretrained
+weights, app changes, scoring, M7.5 or distribution. The initial emulator
+run excluded handsets. The separate physical benchmark scope follows below.
+
+**Frozen design before the new runs.** Use version `eventnet-sim-v1`, seed
+742401, six-second 100 Hz windows and six classes (background, acceleration,
+braking, left, right, bump). Generate separate sensor/mount configurations
+before sampling. Train on 16 groups × 6 repeats per class, use four groups
+each for temperature and quantization selection and eight new groups for
+final simulations (five repeats per class outside training). Use fresh seeds
+throughout. Stress variants reuse final examples and are paired comparisons.
+No synthetic group counts as a real driver.
+
+Simulate stationary mount transforms, gravity, drift, vibration, noise and
+asynchronous samples. Invert a supplied proper rotation. Reject absent,
+invalid or unstable alignment and unsupported gaps. Report sensitivity to an
+incorrect supplied basis. This is an offline four-channel numerical prototype
+without the [native quality sidecar](../../reference/EVENTNET_INPUT_QUALITY_V2.md).
+
+Train a width-eight causal residual TCN with five-tick average pooling,
+dilations 1/4/16, mean and max readout, 24 epochs, Adam at 0.01, batch 48
+and one CPU thread. Compare to fixed smoothed peak rules. Fit normalization
+and static int8 ranges only on training, scalar temperature only on calibration.
+Use ONNX opset 18, FP32 and two prespecified int8 options. Prefer symmetric
+per-channel weight and signed activation QDQ for convolutions and the head.
+If the pre-test checks fail, use per-output-channel int8 weight storage with
+float compute. Record both pre-test results even if neither passes. Freeze
+the choice before generating final groups. No tuning on the final runs.
+
+Apply the [existing numerical limits](../../reference/EVENTNET_MOBILE_V1.md)
+on simulated inputs. Report macro and per-class F1, confusion, calibration
+and maximum errors. Include nominal, noisy, mounting-error and combined
+stress runs. No classification or timing result can grant production use.
+
+- [x] Build generator, reject invalid inputs and test disjoint partitions.
+- [x] Reproduce training, calibration, quantization selection and evaluation.
+- [x] Extend the isolated Android harness, verify packaging and attempt
+  emulator parity, memory and timing on generated fixtures only.
+- [x] Verify original benchmark compatibility, extend CI and check repository contracts.
+  Record synthetic evidence separately from unmeasured field gates.
+
+**2026-12-26 outcome.** The [synthetic benchmark](../../reference/EVENTNET_SIM_V1.md)
+reproduced all six files in two runs. Static int8 failed pre-test probability
+drift. Int8 weights with float computation passed the synthetic numerical
+limits. Three x86_64 emulator runs matched both sets of host references.
+The ARM64 and x86_64 packages and the legacy ARM64 smoke build passed lint
+and privacy checks. Lint retained the missing icon warning on the standalone
+instrumentation package. All 150 local Python tests and Java helper checks
+passed. The emulator results give no physical or field evidence.
+
+**Physical follow-up, 2026-12-26.** The one authorized USB target matches
+the TECNO LH8n/API 34/ARM64 in the existing [M7.4 isolation protocol](M7_ML_COMMENTARY.md).
+Use the same frozen generated probes and ARM64 package already verified.
+Confirm absence of the separate benchmark and preserve core APK hashes.
+Scope temporary install, three bounded instrumentation runs and cleanup
+to the active user. Retrieve only aggregate benchmark output. No permission
+changes, sensors, routes, core app files, recording, app update or driving.
+Do not proceed on target, privacy, ownership or package-state mismatch.
+
+**Result.** Three [ARM64 runs](../../reference/eventnet-sim-v1-arm64.json)
+passed. The selected model's median warm p95 was 0.174 ms. The benchmark
+was absent before and after. Core APK hashes were unchanged. The USB-powered
+runs do not measure sustained battery cost or vehicle behavior.
 
 ### EventNet v2 transfer diagnostic — 2026-12-24
 

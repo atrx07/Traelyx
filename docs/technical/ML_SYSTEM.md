@@ -60,6 +60,12 @@ permission-free Android benchmark. No runtime or model is added to the app.
 Numerical rejection is preserved without test-guided retries; see
 [`EVENTNET_MOBILE_V1.md`](../reference/EVENTNET_MOBILE_V1.md).
 
+The separate [synthetic mobile classifier](../reference/EVENTNET_SIM_V1.md)
+uses generated four-channel windows and six simulator classes. The isolated
+benchmark requires an explicit synthetic build to handle this contract.
+Its weights, calibration and metrics have no production binding. Emulator
+comparisons cover runtime parity only.
+
 The maintainer subsequently authorized the M7.5 provider/audit/fallback foundation
 while carrying model acceptance forward. Production ML stays disabled. A separate
 generated-fixture harness exercises bounded model evidence without changing
